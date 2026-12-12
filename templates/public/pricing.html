@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Plans for Clinics & Hospitals — KidBloom B2B2C{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="kb-hero mb-5">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill px-3 py-2 mb-2">B2B2C Healthcare SaaS Model</span>
+            <h1 class="fw-bold mb-2">Institutional Plans for Hospitals &amp; Pediatric Clinics</h1>
+            <p class="mb-0">Parents receive free basic digital access. Healthcare institutions subscribe to streamline immunization records, QR verification, stock tracking, and clinic analytics.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('hospital.register') }}" class="btn btn-light rounded-pill fw-bold px-4 py-2 text-nowrap">
+                <i class="fas fa-hospital-user me-2"></i> Onboard Hospital
+            </a>
+            <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-light rounded-pill fw-bold px-4 py-2 text-nowrap">
+                <i class="fas fa-credit-card me-2"></i> Razorpay Billing
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-info border-0 rounded-4 shadow-sm mb-4 small">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>Hospital-Only Billing Notice:</strong> Institutional subscriptions are processed exclusively for registered Hospital Representative accounts in INR via Razorpay (sandbox/test mode until live KYC credentials are configured). Parents always receive free access.
+    </div>
+
+    <!-- Pricing Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Parent Access -->
+        <div class="col-md-6 col-lg-3">
+            <div class="kb-card p-4 h-100 d-flex flex-column">
+                <span class="badge bg-success-subtle text-success rounded-pill align-self-start mb-2">B2C Access</span>
+                <h4 class="fw-bold text-dark">Parent Access</h4>
+                <div class="my-3">
+                    <span class="display-6 fw-bold text-success">Free</span>
+                    <span class="text-muted small">for families</span>
+                </div>
+                <p class="small text-muted">Empowers parents and guardians in rural and urban communities with accessible child health tracking.</p>
+                <ul class="list-unstyled small flex-grow-1 mb-4">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> DOB-based UIP vaccine schedule</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Multi-child profiles &amp; PDF export</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Missed &amp; upcoming reminders</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Hospital stock &amp; cost lookup</li>
+                </ul>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Register as Parent</a>
+            </div>
+        </div>
+
+        <!-- Basic Plan -->
+        <div class="col-md-6 col-lg-3">
+            <div class="kb-card p-4 h-100 d-flex flex-column">
+                <span class="badge bg-primary-subtle text-primary rounded-pill align-self-start mb-2">Clinic Tier</span>
+                <h4 class="fw-bold text-dark">Basic</h4>
+                <div class="my-3">
+                    <span class="display-6 fw-bold text-dark">₹499</span>
+                    <span class="text-muted small">/ 30 days</span>
+                </div>
+                <p class="small text-muted">Ideal for small standalone pediatric clinics digitizing paper vaccination cards.</p>
+                <ul class="list-unstyled small flex-grow-1 mb-4">
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Verified hospital listing</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Digital vaccination records</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> 1 hospital-linked doctor account</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Basic batch stock management</li>
+                </ul>
+                <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-primary rounded-pill w-100 fw-bold">Subscribe (Hospitals Only)</a>
+            </div>
+        </div>
+
+        <!-- Standard Plan -->
+        <div class="col-md-6 col-lg-3">
+            <div class="kb-card p-4 h-100 d-flex flex-column border-primary border-2">
+                <span class="badge bg-primary text-white rounded-pill align-self-start mb-2">Recommended Tier</span>
+                <h4 class="fw-bold text-dark">Standard</h4>
+                <div class="my-3">
+                    <span class="display-6 fw-bold text-primary">₹999</span>
+                    <span class="text-muted small">/ 30 days</span>
+                </div>
+                <p class="small text-muted">Designed for active clinics &amp; maternity centres reducing missed immunization drop-offs.</p>
+                <ul class="list-unstyled small flex-grow-1 mb-4">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Everything in Basic</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Up to 5 hospital-linked doctor accounts</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> QR-based vaccination records &amp; verification</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Appointment booking &amp; stock reservation</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Parent reminders &amp; growth monitoring</li>
+                </ul>
+                <a href="{{ url_for('hospital.subscription') }}" class="btn btn-kidbloom rounded-pill w-100 fw-bold">Subscribe (Hospitals Only)</a>
+            </div>
+        </div>
+
+        <!-- Premium Plan -->
+        <div class="col-md-6 col-lg-3">
+            <div class="kb-card p-4 h-100 d-flex flex-column">
+                <span class="badge bg-warning-subtle text-dark border rounded-pill align-self-start mb-2">Multi-Doctor / Hospital</span>
+                <h4 class="fw-bold text-dark">Premium</h4>
+                <div class="my-3">
+                    <span class="display-6 fw-bold text-dark">₹1,999</span>
+                    <span class="text-muted small">/ 30 days</span>
+                </div>
+                <p class="small text-muted">Built for multi-doctor hospitals, CHCs, and NGO-supported child health networks.</p>
+                <ul class="list-unstyled small flex-grow-1 mb-4">
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Everything in Standard</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Up to 25 healthcare-worker / doctor accounts</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Full stock movement ledger &amp; audit reports</li>
+                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i> Priority onboarding &amp; analytics exports</li>
+                </ul>
+                <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-dark rounded-pill w-100 fw-bold">Subscribe (Hospitals Only)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Revenue / Impact Channels -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100 rounded-4 bg-white border-0 shadow-sm">
+                <h5 class="fw-bold text-dark mb-3"><i class="fas fa-hands-helping text-success me-2"></i> NGO &amp; CSR Sponsored Access</h5>
+                <p class="small text-muted mb-2">
+                    In underserved and rural blocks where small PHCs or community clinics cannot fund software directly, KidBloom enables CSR and NGO sponsors to subsidize clinic subscriptions while keeping parent access free.
+                </p>
+                <ul class="small text-muted mb-0">
+                    <li>Institutional onboarding &amp; health worker training workshops</li>
+                    <li>District-level immunization compliance &amp; stock analytics</li>
+                    <li>Customised institutional deployment configurations</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100 rounded-4 bg-white border-0 shadow-sm">
+                <h5 class="fw-bold text-dark mb-3"><i class="fas fa-road text-primary me-2"></i> Commercialisation Rollout Phases</h5>
+                <ol class="small text-muted mb-0 ps-3">
+                    <li class="mb-1"><b>Phase 1:</b> Prototype validation, usability testing &amp; clinical feedback.</li>
+                    <li class="mb-1"><b>Phase 2:</b> Controlled pilot testing with partner pediatric clinics &amp; health posts.</li>
+                    <li class="mb-1"><b>Phase 3:</b> Rollout of validated Basic, Standard, and Premium institutional plans.</li>
+                    <li><b>Phase 4:</b> Scale via healthcare networks, NGOs, and CSR child-health programs.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pilot Onboarding Inquiry Form -->
+    <div id="pilotForm" class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-8">
+                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-hospital-user text-primary me-2"></i> Institutional Pilot &amp; Onboarding Inquiry</h3>
+                <p class="text-muted small mb-0">Submit your hospital, clinic, or NGO details to schedule a KidBloom pilot demonstration.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <span class="badge bg-light text-dark border">No payment required for pilot</span>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('pricing') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-muted">Hospital / Clinic / NGO Name</label>
+                    <input type="text" name="organization_name" class="form-control form-control-modern" placeholder="e.g. Sahyadri Pediatric Clinic" required value="{{ form_data.organization_name if form_data else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Organization Type</label>
+                    <select name="organization_type" class="form-select form-control-modern">
+                        <option value="Pediatric Clinic">Pediatric Clinic</option>
+                        <option value="Hospital">Multi-Specialty Hospital</option>
+                        <option value="Government PHC">Government PHC / CHC</option>
+                        <option value="NGO / CSR">NGO / CSR Partner</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Interested Plan (Proposed)</label>
+                    <select name="selected_plan" id="planSelect" class="form-select form-control-modern">
+                        <option value="Basic">Basic (₹499/mo)</option>
+                        <option value="Standard" selected>Standard (₹999/mo)</option>
+                        <option value="Premium">Premium (₹1,999/mo)</option>
+                        <option value="NGO/CSR Partnership">NGO / CSR Partnership</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">Contact Person</label>
+                    <input type="text" name="contact_name" class="form-control form-control-modern" placeholder="Dr. / Administrator Name" required value="{{ form_data.contact_name if form_data else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">Official Email</label>
+                    <input type="email" name="email" class="form-control form-control-modern" placeholder="admin@clinic.org" required value="{{ form_data.email if form_data else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">Mobile Number</label>
+                    <input type="tel" name="phone" class="form-control form-control-modern" placeholder="9876543210" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required value="{{ form_data.phone if form_data else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">City / Block</label>
+                    <input type="text" name="city" class="form-control form-control-modern" placeholder="Navi Mumbai" required value="{{ form_data.city if form_data else '' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold small text-muted">Notes / Estimated Monthly Child Footfall (Optional)</label>
+                    <textarea name="notes" class="form-control form-control-modern" rows="2" placeholder="Number of pediatricians, vaccine volume, or rural outreach requirements...">{{ form_data.notes if form_data else '' }}</textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-kidbloom rounded-pill px-5 py-2 fw-bold">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Pilot Inquiry
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

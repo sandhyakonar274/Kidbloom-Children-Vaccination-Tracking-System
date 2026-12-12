@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice {{ invoice.invoice_number }} — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="kb-card p-4 p-md-5 bg-white">
+                <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-primary mb-1">KidBloom Healthcare Platform</h3>
+                        <div class="small text-muted">Institutional Subscription Tax Invoice / Payment Receipt</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success mb-1">PAID</span>
+                        <div class="fw-bold">{{ invoice.invoice_number }}</div>
+                        <div class="small text-muted">Issued: {{ invoice.issued_at.strftime('%d %b %Y') }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-4 small">
+                    <div class="col-6">
+                        <div class="text-muted fw-bold">Billed To</div>
+                        <div class="fw-bold">{{ hospital.name }}</div>
+                        <div>{{ hospital.location }}</div>
+                        <div>{{ hospital.city or hospital.village }}, {{ hospital.district }} - {{ hospital.pincode }}</div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div class="text-muted fw-bold">Payment Reference</div>
+                        <div>Order: <code>{{ invoice.transaction.razorpay_order_id }}</code></div>
+                        <div>Payment: <code>{{ invoice.transaction.razorpay_payment_id }}</code></div>
+                        <div>Verified via: {{ invoice.transaction.verified_via }}</div>
+                    </div>
+                </div>
+
+                <table class="table table-bordered small mb-4">
+                    <thead class="table-light">
+                        <tr><th>Plan</th><th>Billing Period</th><th class="text-end">Amount (INR)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>KidBloom {{ invoice.plan_name }} Plan</b></td>
+                            <td>{{ invoice.billing_period_start.strftime('%d %b %Y') }} to {{ invoice.billing_period_end.strftime('%d %b %Y') }}</td>
+                            <td class="text-end fw-bold">₹{{ '%.2f'|format(invoice.total_inr) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-secondary rounded-pill btn-sm">Back to Billing</a>
+                    <button type="button" onclick="window.print()" class="btn btn-primary rounded-pill btn-sm">Print Receipt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

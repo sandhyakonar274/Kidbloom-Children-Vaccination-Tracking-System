@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscription & Razorpay Billing — {{ hospital.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Razorpay Mode: {{ gateway.mode }}</span>
+            <h2 class="fw-bold mt-2 mb-1">Institutional Subscription &amp; Billing</h2>
+            <p class="mb-0 small">Subscriptions activate automatically only after server-verified Razorpay payment signatures or webhooks.</p>
+        </div>
+        {% if active_sub %}
+        <form method="POST" action="{{ url_for('hospital.cancel_subscription') }}" onsubmit="return confirm('Cancel active subscription? Paid features will be disabled.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-light rounded-pill btn-sm fw-bold">Cancel Active Plan</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if not gateway.configured %}
+    <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4 small">
+        <i class="fas fa-key me-2"></i>
+        <strong>Razorpay Gateway Not Configured:</strong> Set <code>RAZORPAY_MODE=SANDBOX</code>, <code>RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_SECRET</code>, and <code>RAZORPAY_WEBHOOK_SECRET</code> in <code>.env</code> to enable test/sandbox INR checkout. Real-money payments require live KYC and <code>RAZORPAY_MODE=LIVE</code>.
+    </div>
+    {% elif gateway.mode == 'SANDBOX' %}
+    <div class="alert alert-info rounded-4 border-0 shadow-sm mb-4 small">
+        <i class="fas fa-flask me-2"></i>
+        <strong>Razorpay Sandbox / Test Mode Active:</strong> Transactions use Razorpay test credentials (no real money is charged).
+    </div>
+    {% endif %}
+
+    <!-- Current Subscription Status -->
+    <div class="kb-card p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="fw-bold mb-1">Current Plan Status</h5>
+                {% if active_sub %}
+                    <p class="mb-0 small text-success fw-bold">
+                        Active Plan: {{ active_sub.plan.name }} ({{ active_sub.status }}) · Expires {{ active_sub.expires_at.strftime('%d %b %Y %H:%M UTC') }}
+                    </p>
+                {% else %}
+                    <p class="mb-0 small text-muted">No active paid subscription ({{ hospital.subscription_status }}). Select a plan below to subscribe or renew via Razorpay.</p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <span class="badge {% if active_sub %}bg-success{% else %}bg-secondary{% endif %} rounded-pill px-3 py-2">
+                    {{ active_sub.status if active_sub else 'Inactive' }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="row g-4 mb-4">
+        {% for item in plans %}
+        {% set p = item.plan %}
+        <div class="col-md-4">
+            <div class="kb-card p-4 h-100 d-flex flex-column">
+                <h4 class="fw-bold">{{ p.name }}</h4>
+                <div class="my-2"><span class="display-6 fw-bold text-primary">₹{{ p.price_inr }}</span> <span class="text-muted small">/ {{ p.billing_period_days }} days</span></div>
+                <ul class="small list-unstyled flex-grow-1 mb-3">
+                    {% for b in item.benefits %}
+                        <li class="mb-1"><i class="fas fa-check text-success me-2"></i>{{ b }}</li>
+                    {% endfor %}
+                </ul>
+                <button type="button" class="btn btn-kidbloom rounded-pill w-100 fw-bold"
+                        onclick="startRazorpayPayment('{{ p.code }}')">
+                    <i class="fas fa-lock me-1"></i> Pay ₹{{ p.price_inr }} via Razorpay
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="paymentFeedback" class="mb-4" aria-live="polite"></div>
+
+    <!-- Transactions & Invoices -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Payment Transactions</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr><th>Order ID</th><th>Plan</th><th>Amount</th><th>Status</th><th>Verified Via</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for t in transactions %}
+                            <tr>
+                                <td><code>{{ t.razorpay_order_id }}</code>{% if t.razorpay_payment_id %}<div class="text-muted">{{ t.razorpay_payment_id }}</div>{% endif %}</td>
+                                <td>{{ t.plan.name }}</td>
+                                <td>₹{{ (t.amount_paise / 100)|int }}</td>
+                                <td><span class="badge {% if t.status == 'Paid' %}bg-success{% elif t.status == 'Failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ t.status }}</span></td>
+                                <td class="text-muted">{{ t.verified_via or t.failure_reason or '-' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="empty-state">No payment transactions yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Invoices &amp; Receipts</h5>
+                {% for inv in invoices %}
+                    <div class="p-3 rounded-3 bg-light border mb-2 small d-flex justify-content-between align-items-center">
+                        <div>
+                            <b>{{ inv.invoice_number }}</b>
+                            <div class="text-muted">{{ inv.plan_name }} · ₹{{ inv.total_inr }} · {{ inv.issued_at.strftime('%d %b %Y') }}</div>
+                        </div>
+                        <a href="{{ url_for('hospital.view_invoice', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">Invoices appear here after verified payment.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if gateway.configured %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+const RAZORPAY_CONFIGURED = {{ 'true' if gateway.configured else 'false' }};
+
+function ensureRazorpayLoaded() {
+    if (typeof Razorpay !== 'undefined') {
+        return Promise.resolve();
+    }
+    return new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-razorpay-checkout="1"]');
+        if (existing) {
+            existing.remove();
+        }
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js?t=' + Date.now();
+        script.async = true;
+        script.setAttribute('data-razorpay-checkout', '1');
+        script.onload = () => {
+            if (typeof Razorpay !== 'undefined') {
+                resolve();
+            } else {
+                reject(new Error('Razorpay Checkout script was blocked by your browser or network. Please disable ad-blockers/tracking prevention or check your connection to checkout.razorpay.com.'));
+            }
+        };
+        script.onerror = () => {
+            reject(new Error('Razorpay Checkout script failed to load from checkout.razorpay.com. Please check internet access or disable any ad-blocker/shield blocking Razorpay.'));
+        };
+        document.head.appendChild(script);
+    });
+}
+
+async function startRazorpayPayment(planCode) {
+    const feedback = document.getElementById('paymentFeedback');
+    if (!RAZORPAY_CONFIGURED) {
+        feedback.innerHTML = '<div class="alert alert-danger rounded-4"><i class="fas fa-exclamation-triangle me-2"></i>Razorpay gateway is not configured yet. Set <code>RAZORPAY_MODE=SANDBOX</code>, <code>RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_SECRET</code>, and <code>RAZORPAY_WEBHOOK_SECRET</code> in <code>.env</code>. Subscription remains inactive.</div>';
+        return;
+    }
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const idemKey = 'kb_' + planCode + '_' + Date.now();
+    feedback.innerHTML = '<div class="alert alert-info rounded-4">Loading Razorpay Checkout…</div>';
+
+    try {
+        await ensureRazorpayLoaded();
+    } catch (err) {
+        feedback.innerHTML = `<div class="alert alert-danger rounded-4">${err.message}</div>`;
+        return;
+    }
+
+    feedback.innerHTML = '<div class="alert alert-info rounded-4">Creating Razorpay order…</div>';
+
+    fetch('{{ url_for("hospital.create_subscription_order") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ plan_code: planCode, idempotency_key: idemKey })
+    })
+    .then(async res => { const d = await res.json(); if (!res.ok) throw new Error(d.message || 'Order error'); return d; })
+    .then(order => {
+        if (typeof Razorpay === 'undefined') {
+            throw new Error('Razorpay Checkout script failed to load.');
+        }
+        const rzp = new Razorpay({
+            key: order.key_id,
+            amount: order.amount_paise,
+            currency: order.currency,
+            name: 'KidBloom Healthcare',
+            description: order.plan_name + ' Institutional Subscription',
+            order_id: order.order_id,
+            prefill: { email: order.email, contact: order.phone },
+            handler: function (response) {
+                fetch('{{ url_for("hospital.verify_subscription_payment") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                    body: JSON.stringify(response)
+                })
+                .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.message); return d; })
+                .then(res => {
+                    feedback.innerHTML = `<div class="alert alert-success rounded-4">${res.message}</div>`;
+                    setTimeout(() => window.location.reload(), 1200);
+                })
+                .catch(err => {
+                    feedback.innerHTML = `<div class="alert alert-danger rounded-4">${err.message}</div>`;
+                });
+            },
+            modal: {
+                ondismiss: function () {
+                    fetch('{{ url_for("hospital.record_subscription_failure") }}', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                        body: JSON.stringify({ razorpay_order_id: order.order_id, reason: 'Checkout dismissed by user' })
+                    });
+                }
+            }
+        });
+        rzp.on('payment.failed', function (resp) {
+            fetch('{{ url_for("hospital.record_subscription_failure") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                body: JSON.stringify({
+                    razorpay_order_id: order.order_id,
+                    razorpay_payment_id: resp.error?.metadata?.payment_id,
+                    reason: resp.error?.description || 'Payment failed'
+                })
+            });
+            feedback.innerHTML = `<div class="alert alert-danger rounded-4">Payment failed: ${resp.error?.description || 'Gateway error'}</div>`;
+        });
+        rzp.open();
+    })
+    .catch(err => {
+        feedback.innerHTML = `<div class="alert alert-danger rounded-4">${err.message}</div>`;
+    });
+}
+</script>
+{% endblock %}

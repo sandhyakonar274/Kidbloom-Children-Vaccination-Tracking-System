@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports, Analytics & Backups — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h2 class="fw-bold text-dark mb-1"><i class="fas fa-file-export text-primary me-2"></i> System Reports, SMS Logs &amp; Backups</h2>
+                <p class="text-muted small mb-0">Export immunization CSV reports, download sanitized JSON backups, and audit SMS gateway activity.</p>
+            </div>
+            <div class="col-md-5 text-md-end mt-3 mt-md-0 d-flex flex-wrap gap-2 justify-content-md-end">
+                <a href="{{ url_for('admin.export_csv') }}" class="btn btn-success rounded-pill fw-bold btn-sm">
+                    <i class="fas fa-file-csv me-1"></i> Export CSV
+                </a>
+                <a href="{{ url_for('admin.download_backup') }}" class="btn btn-primary rounded-pill fw-bold btn-sm">
+                    <i class="fas fa-database me-1"></i> Download JSON Backup
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row g-3 mb-4" data-aos="fade-up">
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white text-center">
+                <i class="fas fa-child fs-2 text-primary mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_children }}</h3>
+                <small class="text-muted">Children Enrolled</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white text-center">
+                <i class="fas fa-check-circle fs-2 text-success mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ completed_records }}</h3>
+                <small class="text-muted">Completed Doses</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white text-center">
+                <i class="fas fa-exclamation-circle fs-2 text-danger mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ missed_records }}</h3>
+                <small class="text-muted">Missed Doses</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white text-center">
+                <i class="fas fa-clock fs-2 text-warning mb-2"></i>
+                <h3 class="fw-bold mb-0">{{ upcoming_records }}</h3>
+                <small class="text-muted">Upcoming ({{ pending_approval_records }} pending)</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule & SMS Delivery Audit -->
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-sms text-info me-2"></i> Recent SMS Notification Logs</h5>
+            <span class="badge bg-light text-dark border">Reschedules: {{ reschedule_approved }} Approved · {{ reschedule_pending }} Pending</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr><th>Timestamp</th><th>Phone</th><th>Type</th><th>Status</th><th>Gateway Note</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in sms_logs %}
+                    <tr>
+                        <td class="text-nowrap">{{ s.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                        <td>{{ s.phone_number }}</td>
+                        <td>{{ s.notification_type }}</td>
+                        <td>
+                            {% if s.status == 'Sent' %}
+                                <span class="badge bg-success">Sent</span>
+                            {% elif s.status == 'Simulated' %}
+                                <span class="badge bg-info text-dark">Simulated</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ s.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted">{{ s.error_message or s.gateway_response or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No SMS delivery attempts recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

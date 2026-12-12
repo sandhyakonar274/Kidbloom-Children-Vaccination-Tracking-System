@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Authorized Doctors — {{ hospital.name }} — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Hospital Staff Management</span>
+            <h2 class="fw-bold mt-2 mb-1">Authorized Doctors at {{ hospital.name }}</h2>
+            <p class="mb-0 small">Active Plan Limit: {{ active_sub.plan.max_doctors if active_sub and active_sub.plan else 1 }} active doctor(s).</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Hospital-Linked Doctors</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle small">
+                        <thead class="table-light">
+                            <tr><th>Doctor</th><th>Reg. ID</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for d in doctors %}
+                            <tr>
+                                <td><b>Dr. {{ d.name }}</b><div class="text-muted">{{ d.email }} · {{ d.specialization }}</div></td>
+                                <td><code>{{ d.registration_id }}</code></td>
+                                <td><span class="badge {% if d.is_active %}bg-success{% else %}bg-danger{% endif %}">{{ 'Active' if d.is_active else 'Inactive' }}</span></td>
+                                <td>
+                                    <form method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="toggle">
+                                        <input type="hidden" name="doctor_id" value="{{ d.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">{{ 'Deactivate' if d.is_active else 'Activate' }}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="empty-state">No doctors linked to this hospital yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="kb-card p-4">
+                <h5 class="fw-bold mb-3">Add Authorized Doctor</h5>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-2"><label class="form-label small fw-bold">Full Name</label><input type="text" name="name" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Medical Registration ID</label><input type="text" name="registration_id" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Email</label><input type="email" name="email" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Phone (10 digits)</label><input type="tel" name="phone" class="form-control" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Specialization</label><input type="text" name="specialization" class="form-control" value="Pediatrician"></div>
+                    <div class="mb-3"><label class="form-label small fw-bold">Initial Password (min 8 chars)</label><input type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" required></div>
+                    <button type="submit" class="btn btn-success rounded-pill w-100 fw-bold">Add Doctor to Hospital</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

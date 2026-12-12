@@ -1,0 +1,15 @@
+# KidBloom - Rural Children Vaccination Tracking System
+# Requirements list
+
+Flask>=2.3.0
+Flask-SQLAlchemy>=3.0.0
+Flask-Login>=0.6.2
+PyMySQL>=1.1.0
+Werkzeug>=2.3.0
+qrcode>=7.4.2
+Pillow>=9.5.0
+reportlab>=4.0.0
+
+requests>=2.31.0
+
+python-dotenv>=1.0.0

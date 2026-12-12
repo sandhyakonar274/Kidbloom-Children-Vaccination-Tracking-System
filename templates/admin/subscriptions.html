@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscriptions & Payment Audit — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Gateway-Verified Billing</span>
+            <h2 class="fw-bold mt-2 mb-1">Hospital Subscriptions &amp; Razorpay Transactions</h2>
+            <p class="mb-0 small">Read-only monitoring. Subscriptions activate automatically only after hospital payment verification via Razorpay.</p>
+        </div>
+    </div>
+
+    <div class="kb-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Institutional Subscriptions</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small mb-0">
+                <thead class="table-light">
+                    <tr><th>Hospital</th><th>Plan</th><th>Status</th><th>Start</th><th>Expires</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in subscriptions %}
+                    <tr>
+                        <td><b>{{ s.hospital.name }}</b></td>
+                        <td>{{ s.plan.name }} (₹{{ s.plan.price_inr }})</td>
+                        <td><span class="badge {% if s.status == 'Active' %}bg-success{% elif s.status == 'Expired' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ s.status }}</span></td>
+                        <td>{{ s.starts_at.strftime('%d %b %Y') if s.starts_at else '-' }}</td>
+                        <td>{{ s.expires_at.strftime('%d %b %Y') if s.expires_at else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No hospital subscriptions recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="kb-card p-4">
+        <h5 class="fw-bold mb-3">Razorpay Payment Transactions</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small mb-0">
+                <thead class="table-light">
+                    <tr><th>Timestamp</th><th>Hospital</th><th>Order / Payment ID</th><th>Plan</th><th>Amount</th><th>Status</th><th>Verification</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td class="text-nowrap">{{ t.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                        <td>{{ t.hospital.name }}</td>
+                        <td><code>{{ t.razorpay_order_id }}</code>{% if t.razorpay_payment_id %}<div class="text-muted">{{ t.razorpay_payment_id }}</div>{% endif %}</td>
+                        <td>{{ t.plan.name }}</td>
+                        <td>₹{{ (t.amount_paise / 100)|int }}</td>
+                        <td><span class="badge {% if t.status == 'Paid' %}bg-success{% elif t.status == 'Failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ t.status }}</span></td>
+                        <td class="text-muted">{{ t.verified_via or t.failure_reason or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty-state">No payment transactions recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

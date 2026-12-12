@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block title %}Mother Portal — KidBloom{% endblock %}
+{% block extra_css %}
+<style>
+.mother-hero{background:linear-gradient(125deg,#C7B8E8,#ef9bb7);color:#fff;border-radius:1.5rem;padding:2rem}.mother-panel{background:#fff;border:1px solid #f0e4f0;border-radius:1.25rem;padding:1.35rem;height:100%;box-shadow:0 8px 24px rgba(71,39,78,.06)}.week-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.7rem}.week-card{border:1px solid #eaddeb;border-radius:1rem;padding:.85rem;background:#fff;cursor:pointer;text-align:left}.week-card.active{border:2px solid #C7B8E8;background:#fbf5ff}.week-card small{display:block;color:#777}.fruit{font-size:1.7rem}.phase-chip{display:inline-block;border-radius:999px;background:#f6eafa;padding:.35rem .7rem;color:#754b8e;font-weight:700;font-size:.8rem}
+</style>{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <section class="mother-hero mb-4"><span class="badge bg-light text-dark rounded-pill">Mother & Baby Wellness</span><h1 class="fw-bold mt-3">Your Mother Portal</h1><p class="mb-0">Follow pregnancy milestones, keep track of your baby's growth, and explore nutrition guidance for each stage.</p></section>
+  <div class="row g-4">
+    <div class="col-lg-8"><section class="mother-panel"><div class="d-flex flex-wrap align-items-center justify-content-between gap-3"><div><h4 class="fw-bold mb-1">Pregnancy to Baby Growth Journey</h4><p class="text-muted mb-0">Choose a week to see a simple size analogy and milestone.</p></div><div><label for="pregnancyWeek" class="form-label small fw-bold">Pregnancy week</label><select id="pregnancyWeek" class="form-select"><option value="1">Week 1</option>{% for w in range(2,43) %}<option value="{{ w }}">Week {{ w }}</option>{% endfor %}</select></div></div>
+      <div class="mt-4 p-4 rounded-4" style="background:#fbf6ff"><div class="d-flex gap-3 align-items-center"><div class="fruit" id="weekEmoji">🌱</div><div><span class="phase-chip" id="weekPhase">Early pregnancy</span><h3 class="fw-bold mt-2 mb-1" id="weekTitle">Week 1–4 · Beginning</h3><p class="text-muted mb-0" id="weekDescription">Early development begins. A pregnancy week is counted from the first day of the last menstrual period.</p></div></div><div class="progress mt-4" style="height:9px"><div id="pregnancyProgress" class="progress-bar" style="width:2%;background:#a36bd1"></div></div><div class="d-flex justify-content-between small text-muted mt-2"><span>Week 1</span><span>Birth · Week 40</span></div></div>
+      <h6 class="fw-bold mt-4 mb-3">Explore milestones</h6><div class="week-track" id="milestoneCards"></div>
+      <div class="alert alert-light border mt-3 small mb-0"><b>Note:</b> Fruit/vegetable comparisons are illustrative, not medical measurements. Your clinician's dating scan and advice take priority.</div>
+    </section></div>
+    <div class="col-lg-4"><section class="mother-panel"><h4 class="fw-bold">After birth</h4><p class="text-muted small">Select a child to view recorded measurements and age.</p>
+      {% if children %}<form method="get" class="mb-3"><label class="form-label small fw-bold">Child profile</label><select class="form-select" name="child_id" onchange="this.form.submit()">{% for c in children %}<option value="{{ c.id }}" {% if selected_child and c.id == selected_child.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>
+      <div class="rounded-4 p-3" style="background:#fff6f2"><div class="text-muted small">Selected child</div><h5 class="fw-bold">{{ selected_child.name }}</h5><div class="small">Date of birth: {{ selected_child.dob.strftime('%d %b %Y') }}</div><div class="small">Age: {{ selected_child.age_display }}</div><hr><div class="small text-muted">Birth measurements</div><div class="fw-bold">{{ selected_child.birth_weight }} kg · {{ selected_child.birth_height }} cm</div>
+        <hr><div class="small text-muted fw-bold mb-2">Recorded growth markers</div>
+        {% for g in growth_history[-4:]|reverse %}<div class="d-flex justify-content-between small py-1"><span>{{ g.record_date.strftime('%d %b %Y') }} · {{ g.age_months }} mo</span><b>{{ g.weight_kg }} kg / {{ g.height_cm }} cm</b></div>{% else %}<div class="small text-muted">Birth measurements are the first marker. Add later measurements to build a timeline.</div>{% endfor %}
+      </div>
+      <a href="{{ url_for('parent.growth_tracker', child_id=selected_child.id) }}" class="btn btn-outline-primary rounded-pill w-100 mt-3">Open growth tracker</a>
+      {% else %}<div class="text-center py-4"><div class="display-5">👶</div><p class="text-muted">Add your baby's profile to view post-birth growth records.</p><a class="btn btn-primary rounded-pill" href="{{ url_for('parent.add_child') }}">Add Child</a></div>{% endif %}
+    </section></div>
+  </div>
+  <section class="mt-4"><div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div>
+    
+<!-- Maternal Vaccination Schedule -->
+<section class="mt-4 mb-4">
+  <div class="mother-panel">
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 mb-3">
+      <div>
+        <span class="phase-chip">Mother's Health</span>
+        <h3 class="fw-bold mt-2 mb-1">
+          <i class="fas fa-syringe text-primary me-2"></i>
+          Maternal Vaccination Schedule
+        </h3>
+        <p class="text-muted mb-0">
+          Learn about vaccinations recommended during pregnancy.
+        </p>
+      </div>
+      <span class="badge bg-primary rounded-pill">
+        Pregnancy Care
+      </span>
+    </div>
+
+
+<div class="row g-3">
+
+    <!-- Td-1 -->
+    <div class="col-md-6 col-xl-4">
+        <details class="border rounded-4 p-3 h-100 bg-white">
+            <summary class="fw-bold" style="cursor: pointer;">
+                <span class="badge bg-info text-dark me-2">First dose</span>
+                Td-1
+                <div class="small text-muted mt-2">
+                    Click to view vaccination details
+                </div>
+            </summary>
+
+            <hr>
+            <h6>What is Td-1?</h6>
+            <p class="small">
+                Td-1 is a vaccine that helps protect against tetanus
+                and diphtheria.
+            </p>
+
+            <h6>When is it given?</h6>
+            <p class="small">
+                As early as possible during pregnancy, usually at the
+                first antenatal visit.
+            </p>
+
+            <h6>Possible side effects</h6>
+            <p class="small">
+                Temporary soreness at the injection site, mild swelling
+                or a low-grade fever may occur.
+            </p>
+
+            <p class="small text-muted mb-0">
+                Confirm the appropriate timing with your healthcare provider.
+            </p>
+        </details>
+    </div>
+
+    <!-- Td-2 -->
+    <div class="col-md-6 col-xl-4">
+        <details class="border rounded-4 p-3 h-100 bg-white">
+            <summary class="fw-bold" style="cursor: pointer;">
+                <span class="badge bg-warning text-dark me-2">
+                    Follow-up dose
+                </span>
+                Td-2
+                <div class="small text-muted mt-2">
+                    Click to view vaccination details
+                </div>
+            </summary>
+
+            <hr>
+            <h6>Why is it given?</h6>
+            <p class="small">
+                Td-2 builds on the protection provided by the first dose
+                against tetanus and diphtheria.
+            </p>
+
+            <h6>When is it given?</h6>
+            <p class="small">
+                Usually four weeks after Td-1, according to the
+                recommended schedule.
+            </p>
+
+            <h6>Possible side effects</h6>
+            <p class="small">
+                Temporary arm soreness, swelling or mild fever may occur.
+            </p>
+
+            <p class="small text-muted mb-0">
+                Follow the date advised by your antenatal healthcare provider.
+            </p>
+        </details>
+    </div>
+
+    <!-- Td Booster -->
+    <div class="col-md-6 col-xl-4">
+        <details class="border rounded-4 p-3 h-100 bg-white">
+            <summary class="fw-bold" style="cursor: pointer;">
+                <span class="badge bg-success me-2">If indicated</span>
+                Td Booster
+                <div class="small text-muted mt-2">
+                    Click to view vaccination details
+                </div>
+            </summary>
+
+            <hr>
+            <h6>What is a booster?</h6>
+            <p class="small">
+                A booster dose helps maintain protection against tetanus
+                and diphtheria when recommended.
+            </p>
+
+            <h6>Who needs it?</h6>
+            <p class="small">
+                Whether a booster is needed depends on previous vaccination
+                history and the applicable pregnancy immunization schedule.
+            </p>
+
+            <h6>What should you do?</h6>
+            <p class="small">
+                Share your previous vaccination records with your
+                healthcare provider to confirm whether it is required.
+            </p>
+        </details>
+    </div>
+
+</div>
+
+    <div class="alert alert-info mt-3 mb-0 small">
+      <i class="fas fa-info-circle me-1"></i>
+      <strong>Important:</strong> This is an educational guide,
+      not a personalized prescription or vaccination record.
+      The appropriate vaccine and timing depend on pregnancy
+      stage, previous doses and clinical advice. Ask your
+      antenatal healthcare provider to confirm your schedule.
+    </div>
+  </div>
+</section>
+<h3 class="fw-bold mb-1">Nutrition & Diet Guidance</h3><p class="text-muted mb-0">General educational guidance; individual needs should be reviewed with your doctor or dietitian.</p></div></div>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-3"><div class="mother-panel"><span class="phase-chip">1st trimester</span><h5 class="fw-bold mt-3">Early pregnancy</h5><ul class="small ps-3 mb-0"><li>Eat regular, balanced meals.</li><li>Ask your clinician about folic acid and prenatal supplements.</li><li>Choose well-cooked foods and safe drinking water.</li><li>Small meals may help with nausea.</li></ul></div></div>
+      <div class="col-md-6 col-xl-3"><div class="mother-panel"><span class="phase-chip">2nd trimester</span><h5 class="fw-bold mt-3">Steady growth</h5><ul class="small ps-3 mb-0"><li>Include pulses, beans, eggs or other protein foods.</li><li>Include iron-rich foods with vitamin-C-rich foods.</li><li>Choose calcium sources such as pasteurised dairy or fortified alternatives.</li><li>Keep antenatal visits and hydration regular.</li></ul></div></div>
+      <div class="col-md-6 col-xl-3"><div class="mother-panel"><span class="phase-chip">3rd trimester</span><h5 class="fw-bold mt-3">Preparing for birth</h5><ul class="small ps-3 mb-0"><li>Use smaller meals if heartburn occurs.</li><li>Include fibre-rich grains, vegetables and fruit.</li><li>Continue prescribed supplements as directed.</li><li>Avoid alcohol and discuss food restrictions with your clinician.</li></ul></div></div>
+      <div class="col-md-6 col-xl-3"><div class="mother-panel"><span class="phase-chip">Post-natal</span><h5 class="fw-bold mt-3">Recovery & lactation</h5><ul class="small ps-3 mb-0"><li>Eat enough varied foods and protein during recovery.</li><li>Drink to thirst, especially while breastfeeding.</li><li>Include iron-rich foods if advised after blood loss.</li><li>Seek clinical advice for pain, fever, low mood or feeding concerns.</li></ul></div></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}<script>
+(() => {
+  const initPregnancyJourney = () => {
+    const select = document.getElementById('pregnancyWeek');
+    const emoji = document.getElementById('weekEmoji');
+    const phase = document.getElementById('weekPhase');
+    const title = document.getElementById('weekTitle');
+    const description = document.getElementById('weekDescription');
+    const progress = document.getElementById('pregnancyProgress');
+    const cards = document.getElementById('milestoneCards');
+    if (!select || !emoji || !phase || !title || !description || !progress || !cards) return;
+
+    const milestones = [
+      {week:1,emoji:'🌱',size:'Poppy seed',phase:'Early pregnancy',desc:'Pregnancy dating starts from the first day of the last menstrual period; conception may not have occurred yet.'},
+      {week:4,emoji:'🫛',size:'Pea-sized beginnings',phase:'1st trimester',desc:'Early embryo development begins; a clinician can advise on testing and prenatal care.'},
+      {week:8,emoji:'🫐',size:'Raspberry',phase:'1st trimester',desc:'Early organs and body structures are developing rapidly.'},
+      {week:12,emoji:'🍋',size:'Lime-sized',phase:'1st trimester',desc:'The first trimester is nearly complete; attend scheduled antenatal visits.'},
+      {week:16,emoji:'🥑',size:'Avocado',phase:'2nd trimester',desc:'The fetus continues growing and movement may become noticeable later in this trimester.'},
+      {week:20,emoji:'🍌',size:'Banana',phase:'2nd trimester',desc:'Around the halfway point; ask your clinician about the recommended anatomy scan.'},
+      {week:24,emoji:'🌽',size:'Corn cob',phase:'2nd trimester',desc:'Lung and brain development continue; keep up with prenatal appointments.'},
+      {week:28,emoji:'🥬',size:'Large eggplant',phase:'3rd trimester',desc:'The third trimester begins; discuss fetal movement and warning signs with your clinician.'},
+      {week:32,emoji:'🥥',size:'Coconut',phase:'3rd trimester',desc:'Growth and weight gain continue as the baby prepares for birth.'},
+      {week:36,emoji:'🍈',size:'Romaine lettuce / melon',phase:'3rd trimester',desc:'Prepare your birth plan and discuss when to seek urgent care.'},
+      {week:40,emoji:'👶',size:'Newborn',phase:'Birth',desc:'Around the estimated due date. Birth timing varies; follow your maternity team’s advice.'},
+      {week:41,emoji:'🍼',size:'Newborn',phase:'Post-dates',desc:'If pregnancy continues past the due date, contact your maternity team for monitoring advice.'},
+      {week:42,emoji:'🍼',size:'Newborn',phase:'Post-dates',desc:'Pregnancy beyond 41 weeks needs individual clinical planning and monitoring.'}
+    ];
+    const milestoneFor = week => milestones.reduce((chosen, item) => item.week <= week ? item : chosen, milestones[0]);
+    const render = () => {
+      const week = Math.min(42, Math.max(1, Number(select.value) || 1));
+      const item = milestoneFor(week);
+      emoji.textContent = item.emoji;
+      phase.textContent = item.phase;
+      title.textContent = `Week ${week} · ${item.size}`;
+      description.textContent = item.desc;
+      progress.style.width = `${Math.min(100, Math.round(week / 40 * 100))}%`;
+      cards.querySelectorAll('.week-card').forEach(card => {
+        const active = Number(card.dataset.week) === week;
+        card.classList.toggle('active', active);
+        card.setAttribute('aria-pressed', String(active));
+      });
+    };
+    cards.replaceChildren();
+    milestones.filter(item => [1,4,8,12,16,20,24,28,32,36,40].includes(item.week)).forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'week-card'; button.dataset.week = item.week;
+      button.innerHTML = `<span class="fruit">${item.emoji}</span><div class="fw-bold mt-1">Week ${item.week}</div><small>${item.size}</small>`;
+      button.addEventListener('click', () => { select.value = String(item.week); render(); });
+      cards.appendChild(button);
+    });
+    select.addEventListener('change', render);
+    render();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPregnancyJourney);
+  else initPregnancyJourney();
+})();
+</script>{% endblock %}

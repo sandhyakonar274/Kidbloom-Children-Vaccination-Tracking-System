@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Login — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5" data-aos="zoom-in">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-blue text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-user-lock fs-2" style="color:#102A43 !important;-webkit-text-fill-color:#102A43 !important;opacity:1 !important"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Parent Portal Login</h3>
+                    <p class="text-muted small">
+                        Enter your registered email and password to track child immunization.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">
+                            <i class="fas fa-envelope me-1"></i> Email Address
+                        </label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control form-control-modern"
+                            placeholder="Enter your registered email"
+                            required
+                            autocomplete="email"
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">
+                            <i class="fas fa-key me-1"></i> Password
+                        </label>
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control form-control-modern"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 small">
+                        <div class="form-check">
+                            <input type="checkbox" name="remember" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember Me</label>
+                        </div>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="text-primary text-decoration-none fw-bold">
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-kidbloom w-100 py-3 mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login to Parent Dashboard
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 small text-muted">
+                    Don't have a parent account?
+                    <a href="{{ url_for('auth.register') }}" class="text-danger fw-bold">Register Parent Here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}My Children — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+        <div>
+            <h2 class="fw-bold text-dark mb-0"><i class="fas fa-baby text-primary me-2"></i> My Registered Children</h2>
+            <p class="text-muted small">Manage profiles, schedules, growth records, and QR cards.</p>
+        </div>
+        <a href="{{ url_for('parent.add_child') }}" class="btn btn-kidbloom btn-sm">
+            <i class="fas fa-plus me-1"></i> Register New Child
+        </a>
+    </div>
+
+    {% if not children %}
+        <div class="glass-card p-5 text-center rounded-4 border-0 shadow-sm bg-white">
+            <i class="fas fa-child display-2 text-muted mb-3"></i>
+            <h4>No children profiles registered yet.</h4>
+            <a href="{{ url_for('parent.add_child') }}" class="btn btn-kidbloom mt-2">Add First Child</a>
+        </div>
+    {% else %}
+        <div class="row g-4">
+            {% for c in children %}
+            <div class="col-md-6 col-lg-4" data-aos="zoom-in" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white h-100 position-relative">
+                    <div class="text-center mb-3">
+                        <div class="avatar bg-primary text-white rounded-circle p-3 d-inline-block shadow mb-2" style="width: 70px; height: 70px;">
+                            <i class="fas fa-child fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-0">{{ c.name }}</h4>
+                        <span class="badge bg-light text-dark border">{{ c.age_display }}</span>
+                        <span class="badge bg-info text-white">{{ c.blood_group }}</span>
+                    </div>
+
+                    <ul class="list-group list-group-flush small mb-4">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">DOB:</span> <b>{{ c.dob.strftime('%d %B %Y') }}</b>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Birth Weight / Height:</span> <b>{{ c.birth_weight }} kg / {{ c.birth_height }} cm</b>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Birth Hospital:</span> <b>{{ c.birth_hospital }}</b>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('parent.schedule', child_id=c.id) }}" class="btn btn-primary btn-sm rounded-pill font-weight-bold">
+                            <i class="fas fa-calendar-alt me-1"></i> Vaccine Schedule
+                        </a>
+                        <a href="{{ url_for('parent.growth_tracker', child_id=c.id) }}" class="btn btn-success btn-sm rounded-pill font-weight-bold">
+                            <i class="fas fa-chart-line me-1"></i> Growth Charts
+                        </a>
+                        <a href="{{ url_for('parent.qr_card', child_id=c.id) }}" class="btn btn-info text-white btn-sm rounded-pill font-weight-bold">
+                            <i class="fas fa-qrcode me-1"></i> Digital QR Card
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

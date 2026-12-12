@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Vaccination Schedule — {{ child.name }} — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-success rounded-pill px-3 py-1 mb-2"><i class="fas fa-syringe me-1"></i> Universal Immunization Schedule</span>
+                <h2 class="fw-bold text-dark mb-1">Vaccination Schedule for {{ child.name }}</h2>
+                <p class="text-muted small mb-0">DOB: <b>{{ child.dob.strftime('%d %B %Y') }}</b> | Age: <b>{{ child.age_display }}</b></p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{{ url_for('parent.download_pdf', child_id=child.id) }}" class="btn btn-outline-danger btn-sm rounded-pill fw-bold">
+                    <i class="fas fa-file-pdf me-1"></i> Download PDF Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Percentage Milestone Bar -->
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white shadow-sm" data-aos="fade-up">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-dark"><i class="fas fa-tasks text-primary me-2"></i> Immunization Progress</span>
+            <span class="fw-bold text-success fs-5">{{ progress_percent }}% Completed</span>
+        </div>
+        <div class="progress rounded-pill" style="height: 16px;">
+            <div class="progress-bar bg-gradient-green progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ progress_percent }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted mt-2">
+            <span><i class="fas fa-check-circle text-success me-1"></i> Completed: <b>{{ completed_count }}</b></span>
+            <span><i class="fas fa-clock text-primary me-1"></i> Upcoming: <b>{{ upcoming_count }}</b></span>
+            <span><i class="fas fa-exclamation-triangle text-danger me-1"></i> Missed: <b>{{ missed_count }}</b></span>
+        </div>
+    </div>
+
+    <!-- Vaccines List Grid -->
+    <div class="row g-4">
+        {% for r in records %}
+        <div class="col-md-6 col-lg-4" data-aos="zoom-in" data-aos-delay="{{ loop.index * 50 }}">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white h-100 position-relative d-flex flex-column">
+                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-light text-primary border fw-bold">{{ r.vaccine.age_group }}</span>
+                    {% if r.vaccine.is_mandatory %}
+                        <span class="badge bg-danger rounded-pill">Mandatory</span>
+                    {% else %}
+                        <span class="badge bg-secondary rounded-pill">Optional</span>
+                    {% endif %}
+                </div>
+
+                <h4 class="fw-bold text-dark mb-1">{{ r.vaccine.name }}</h4>
+                <div class="small text-muted mb-2"><i class="fas fa-shield-virus text-danger me-1"></i> Prevents: <b>{{ r.vaccine.disease_prevented }}</b></div>
+
+                <div class="p-3 bg-light rounded-3 small mb-3">
+                    <div><b>Dose:</b> {{ r.vaccine.dose }}</div>
+                    <div><b>Due Date:</b> <span class="text-primary fw-bold">{{ r.due_date.strftime('%d %B %Y') }}</span></div>
+                    <div class="mt-1">
+                        <b>Cost:</b> Govt <span class="text-success fw-bold">₹{{ r.vaccine.govt_cost }}</span> | Private ~₹{{ r.vaccine.private_cost }}
+                    </div>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="mb-3">
+                    {% if r.status == 'Completed' %}
+                        <span class="badge badge-status-completed w-100 py-2 fs-6"><i class="fas fa-check-circle me-1"></i> Vaccinated {% if r.given_date %}on {{ r.given_date.strftime('%d-%b-%Y') }}{% endif %}</span>
+                    {% elif r.status == 'Upcoming' %}
+                        <span class="badge badge-status-upcoming w-100 py-2 fs-6"><i class="fas fa-clock me-1"></i> Scheduled / Upcoming</span>
+                    {% elif r.status == 'Missed' %}
+                        <span class="badge badge-status-missed w-100 py-2 fs-6"><i class="fas fa-exclamation-circle me-1"></i> Missed Vaccine</span>
+                    {% else %}
+                        <span class="badge badge-status-pending w-100 py-2 fs-6"><i class="fas fa-spinner fa-spin me-1"></i> Pending Reschedule Approval</span>
+                    {% endif %}
+                </div>
+
+                <div class="mt-auto">
+                    {% if r.status in ['Missed', 'Upcoming'] %}
+                        <a href="{{ url_for('parent.reschedule', record_id=r.id) }}" class="btn btn-warning w-100 rounded-pill fw-bold text-dark shadow-sm">
+                            <i class="fas fa-calendar-plus me-1"></i> Reschedule Vaccine
+                        </a>
+                    {% elif r.status == 'Completed' and r.doctor_notes %}
+                        <div class="small text-muted fst-italic"><i class="fas fa-user-md text-success me-1"></i> Doctor Note: {{ r.doctor_notes }}</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

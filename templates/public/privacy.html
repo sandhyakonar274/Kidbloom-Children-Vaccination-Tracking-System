@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy & Data Protection — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="glass-card p-4 p-md-5 rounded-4 border-0 shadow-sm bg-white">
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 mb-2">
+                    <i class="fas fa-user-shield me-1"></i> Child Health Data Protection
+                </span>
+                <h2 class="fw-bold text-dark mb-3">KidBloom Privacy, Parental Consent &amp; Security Policy</h2>
+                <p class="text-muted small mb-4">
+                    KidBloom handles sensitive children's immunization and growth records. Our platform controls are designed in alignment with India's Digital Personal Data Protection (DPDP) Act, 2023 principles of purpose limitation, verifiable parental consent, data minimization, and security safeguards.
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 bg-light border h-100">
+                            <h6 class="fw-bold text-dark"><i class="fas fa-check-circle text-success me-2"></i>Verifiable Parental Consent</h6>
+                            <p class="small text-muted mb-0">Parent accounts require email OTP verification and explicit guardian consent before storing any child profile or health record.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 bg-light border h-100">
+                            <h6 class="fw-bold text-dark"><i class="fas fa-qrcode text-primary me-2"></i>Zero-PII QR Architecture</h6>
+                            <p class="small text-muted mb-0">QR vaccination cards encode only an opaque random verification token. Public scanners never see a child's name, DOB, address, or phone number.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 bg-light border h-100">
+                            <h6 class="fw-bold text-dark"><i class="fas fa-lock text-warning me-2"></i>Role-Based Access &amp; Hashing</h6>
+                            <p class="small text-muted mb-0">Passwords are salted and hashed with Werkzeug (scrypt/PBKDF2). Parents access only their own children; doctors are provisioned exclusively by administrators.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 bg-light border h-100">
+                            <h6 class="fw-bold text-dark"><i class="fas fa-history text-danger me-2"></i>Immutable Audit Logs</h6>
+                            <p class="small text-muted mb-0">Clinical verifications, rescheduling decisions, doctor account changes, and data exports are recorded in an append-only audit trail.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning border-0 rounded-4 small mb-0">
+                    <i class="fas fa-stethoscope me-2"></i>
+                    <strong>Clinical Disclaimer:</strong> KidBloom is a vaccination schedule tracking and record-keeping tool. It does not perform automated medical diagnosis or replace qualified pediatric consultation. For production hospital deployment, deploy behind HTTPS/TLS and managed encrypted database storage.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

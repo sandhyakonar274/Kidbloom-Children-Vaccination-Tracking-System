@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{{ child.name }} — Doctor Portal — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <a href="{{ url_for('doctor.children') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+      <i class="fas fa-arrow-left me-1"></i> Back to Children
+    </a>
+    {% if child.qr_card %}
+      <a href="{{ url_for('qr.verify_card', token=child.qr_card.card_hash) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+        <i class="fas fa-qrcode me-1"></i> Open Verified QR Card
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="kb-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between gap-3">
+      <div>
+        <span class="badge bg-primary-subtle text-primary">KB-{{ '%05d'|format(child.id) }}</span>
+        <h2 class="fw-bold mt-2 mb-1">{{ child.name }}</h2>
+        <p class="text-muted mb-0">DOB {{ child.dob.strftime('%d %b %Y') }} · {{ child.age_display }} · Gender: {{ child.gender }} · Blood Group: {{ child.blood_group }}</p>
+      </div>
+      <div class="text-md-end">
+        <b>{{ child.parent.name }}</b>
+        <div class="small text-muted">{{ child.parent.phone }} · {{ child.parent.email }}</div>
+        <div class="small text-muted">{{ child.parent.village }}, {{ child.parent.district }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="kb-card p-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-syringe text-primary me-2"></i>Vaccination History &amp; Verification</h5>
+        <div class="table-responsive">
+          <table class="table align-middle small">
+            <thead>
+              <tr><th>Vaccine</th><th>Scheduled</th><th>Given</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for r in records %}
+              <tr>
+                <td>
+                  <b>{{ r.vaccine.name }}</b>
+                  <div class="small text-muted">{{ r.vaccine.dose }} · {{ r.vaccine.age_group }}</div>
+                </td>
+                <td>{{ r.due_date.strftime('%d-%b-%Y') }}</td>
+                <td>{{ r.given_date.strftime('%d-%b-%Y') if r.given_date else '—' }}</td>
+                <td>
+                  {% if r.status == 'Completed' %}
+                    <span class="badge badge-status-completed">Completed</span>
+                  {% elif r.status == 'Missed' %}
+                    <span class="badge badge-status-missed">Missed</span>
+                  {% elif r.status == 'Pending Approval' %}
+                    <span class="badge badge-status-pending">Pending</span>
+                  {% else %}
+                    <span class="badge badge-status-upcoming">Upcoming</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.status != 'Completed' %}
+                    {% if r.status in ('Pending Approval', 'Missed') or r.due_date.isoformat() <= now_date %}
+                      <button type="button" class="btn btn-sm btn-outline-success rounded-pill" data-bs-toggle="modal" data-bs-target="#docVerify{{ r.id }}">
+                        Mark Given
+                      </button>
+                    {% else %}
+                      <span class="text-muted small">Scheduled {{ r.due_date.strftime('%d-%b-%Y') }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-success small"><i class="fas fa-check-circle me-1"></i>{{ 'Dr. ' ~ r.doctor.name if r.doctor else 'Verified' }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-muted text-center">No vaccination records.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="kb-card p-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-chart-line text-success me-2"></i>Growth Records</h5>
+        {% for g in growth_history|sort(attribute='record_date', reverse=true) %}
+          <div class="border rounded-3 p-3 mb-2">
+            <b>{{ g.record_date.strftime('%d %b %Y') }}</b>
+            <div class="small">Age {{ g.age_months }} months · {{ g.height_cm }} cm · {{ g.weight_kg }} kg{% if g.head_circ_cm %} · HC {{ g.head_circ_cm }} cm{% endif %}</div>
+          </div>
+        {% else %}
+          <div class="empty-state">No growth records recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% for r in records if r.status != 'Completed' and (r.status in ('Pending Approval', 'Missed') or r.due_date.isoformat() <= now_date) %}
+<div class="modal fade" id="docVerify{{ r.id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <form method="post" action="{{ url_for('doctor.approve_vaccine', record_id=r.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('doctor.child_records', child_id=child.id) }}">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Record {{ r.vaccine.name }} for {{ child.name }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label small fw-bold">Date Administered</label>
+          <input type="date" name="given_date" class="form-control" value="{{ now_date }}" max="{{ now_date }}" required>
+          <label class="form-label small fw-bold mt-3">Doctor Notes / Batch No.</label>
+          <textarea name="doctor_notes" class="form-control" rows="2" placeholder="Optional clinical remarks"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success rounded-pill">Confirm Vaccinated</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

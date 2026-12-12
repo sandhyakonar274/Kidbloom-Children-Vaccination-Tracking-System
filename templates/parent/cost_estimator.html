@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Vaccine Cost Estimator & Comparison – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">Price Transparency</span>
+    <h2 class="fw-bold">Vaccine Cost Estimator & Comparison Tool</h2>
+    <p class="text-muted col-lg-8 mx-auto">
+      Compare estimated vaccine costs between 100% Free Government UIP Health Centers and accredited Private Pediatric Clinics.
+    </p>
+  </div>
+
+  <!-- Mandatory Medical Disclaimer Alert -->
+  <div class="alert alert-info py-3 rounded-4 shadow-sm border-0 d-flex gap-3 mb-4">
+    <i class="fa-solid fa-scale-balanced fs-3 text-info flex-shrink-0"></i>
+    <div class="small">
+      <strong class="d-block mb-1">Important Healthcare Notice:</strong>
+      All figures displayed are <strong>Estimated Costs</strong> provided for parental planning and financial transparency. All routine Universal Immunization Programme (UIP) vaccines are <strong>100% Free (₹0)</strong> at Government Primary Health Centres (PHCs) and Community Health Centres (CHCs). Private clinic prices may vary based on consultation, brand choice, and administrative consumables.
+    </div>
+  </div>
+
+  <!-- Interactive Live Calculator Widget -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="cost-card-govt h-100 shadow-sm text-center">
+        <span class="hospital-badge-govt mb-2"><i class="fa-solid fa-landmark"></i> Government Health Centres</span>
+        <div class="text-success fw-bold fs-2 mt-2" id="totalGovtCalc">₹0.00</div>
+        <div class="small text-muted mb-2">Estimated Government Total</div>
+        <div class="badge bg-success-subtle text-success small">100% Subsidized by National UIP</div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="cost-card-private h-100 shadow-sm text-center">
+        <span class="hospital-badge-private mb-2"><i class="fa-solid fa-hospital"></i> Private Pediatric Clinics</span>
+        <div class="text-primary fw-bold fs-2 mt-2" id="totalPvtCalc">₹0.00</div>
+        <div class="small text-muted mb-2">Estimated Private Clinic Total</div>
+        <div class="badge bg-primary-subtle text-primary small">Standard Clinical Rates</div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="kb-card p-4 h-100 shadow-sm text-center bg-white border-2 border-warning">
+        <span class="badge bg-warning text-dark fw-bold mb-2"><i class="fa-solid fa-piggy-bank"></i> Financial Savings</span>
+        <div class="text-warning-emphasis fw-bold fs-2 mt-2" id="totalSavingsCalc">₹0.00</div>
+        <div class="small text-muted mb-2">Potential Savings at Government PHC</div>
+        <div class="badge bg-warning-subtle text-warning small">Zero Cost Healthcare</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Comparison Table -->
+  <div class="kb-card shadow-sm mb-4">
+    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-table-list text-primary me-2"></i> Comprehensive Vaccine Cost Breakdown</h5>
+      <input type="text" id="costSearchInput" class="form-control form-control-sm w-auto" placeholder="Filter vaccines...">
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4" style="width: 40px;">Calc</th>
+            <th>Vaccine & Code</th>
+            <th>Target Disease</th>
+            <th>Recommended Age</th>
+            <th class="text-center text-success">Government Health Centre</th>
+            <th class="text-center text-primary">Private Clinic Rate</th>
+            <th class="text-center text-warning-emphasis pe-4">Parent Savings</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison_data %}
+            <tr class="cost-compare-row">
+              <td class="ps-4">
+                <input class="form-check-input vaccine-cost-check" type="checkbox" data-govt="{{ row.govt_cost }}" data-pvt="{{ row.pvt_cost }}" checked>
+              </td>
+              <td>
+                <strong class="text-dark d-block">{{ row.vaccine.name }}</strong>
+                <span class="badge bg-light text-dark border">{{ row.vaccine.code }} (Dose {{ row.vaccine.dose_number }})</span>
+              </td>
+              <td class="small text-secondary">{{ row.vaccine.target_disease }}</td>
+              <td class="small">
+                {% if row.vaccine.recommended_age_weeks == 0 %}
+                  Birth Dose
+                {% elif row.vaccine.recommended_age_weeks < 52 %}
+                  {{ row.vaccine.recommended_age_weeks }} Wks
+                {% else %}
+                  {{ (row.vaccine.recommended_age_weeks / 52)|round(1) }} Yrs
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <span class="badge bg-success-subtle text-success fs-6 fw-bold px-3 py-1">₹{{ "%.2f"|format(row.govt_cost) }}</span>
+                <div class="small text-muted" style="font-size: 0.72rem;">Free UIP</div>
+              </td>
+              <td class="text-center">
+                <strong class="text-primary fs-6">₹{{ "%.2f"|format(row.pvt_cost) }}</strong>
+                <div class="small text-muted" style="font-size: 0.72rem;">Estimated Cost</div>
+              </td>
+              <td class="text-center pe-4">
+                <span class="badge bg-warning-subtle text-dark fw-bold px-3 py-1">Save ₹{{ "%.2f"|format(row.savings) }}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cost_compare.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Clinical Approvals — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Doctor Portal</span>
+            <h2 class="fw-bold mt-2">Vaccination Approvals &amp; Administration</h2>
+            <p class="mb-0">Verify administered doses, review missed vaccinations, and manage rescheduling requests.</p>
+        </div>
+    </div>
+
+    <!-- Pending & Missed Vaccines -->
+    <div class="kb-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-clipboard-check text-success me-2"></i>Pending &amp; Missed Vaccination Verification</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Child / Parent</th><th>Vaccine</th><th>Scheduled</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in pending_vaccines %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('doctor.child_records', child_id=rec.child.id) }}" class="fw-bold text-decoration-none">{{ rec.child.name }}</a>
+                            <div class="small text-muted">{{ rec.child.parent.name }}</div>
+                        </td>
+                        <td>{{ rec.vaccine.name }}<div class="small text-muted">{{ rec.vaccine.dose }}</div></td>
+                        <td>{{ rec.due_date.strftime('%d %b %Y') }}</td>
+                        <td>
+                            {% if rec.status == 'Missed' %}
+                                <span class="badge bg-danger">Missed — verify if administered</span>
+                            {% else %}
+                                <span class="badge badge-status-pending">Pending Approval</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            <button type="button" class="btn btn-sm btn-success rounded-pill"
+                                    data-bs-toggle="modal" data-bs-target="#verify{{ rec.id }}">Verify</button>
+                            <form class="d-inline" method="post" action="{{ url_for('doctor.reject_vaccine', record_id=rec.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="reason" value="Verification rejected by doctor.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No pending or missed vaccination approvals.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Upcoming Scheduled Vaccines Ready for Clinic Administration -->
+    <div class="kb-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-syringe text-primary me-2"></i>Upcoming Scheduled Doses (Clinic Administration)</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Child / Parent</th><th>Vaccine</th><th>Due Date</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in upcoming_vaccines %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('doctor.child_records', child_id=rec.child.id) }}" class="fw-bold text-decoration-none">{{ rec.child.name }}</a>
+                            <div class="small text-muted">{{ rec.child.parent.name }}</div>
+                        </td>
+                        <td>{{ rec.vaccine.name }}<div class="small text-muted">{{ rec.vaccine.dose }}</div></td>
+                        <td>{{ rec.due_date.strftime('%d %b %Y') }}</td>
+                        <td><span class="badge badge-status-upcoming">Upcoming</span></td>
+                        <td class="text-nowrap">
+                            {% if rec.due_date.isoformat() <= now_date %}
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill"
+                                        data-bs-toggle="modal" data-bs-target="#verify{{ rec.id }}">Record Given</button>
+                            {% else %}
+                                <span class="text-muted small"><i class="fas fa-clock me-1"></i>Due {{ rec.due_date.strftime('%d %b %Y') }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No upcoming doses scheduled.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Reschedule Requests -->
+    <div class="kb-card p-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h5 class="fw-bold"><i class="fas fa-calendar-days text-warning me-2"></i>Reschedule Requests</h5>
+            <a class="btn btn-sm btn-outline-warning rounded-pill" href="{{ url_for('doctor.reschedule_requests') }}">Open Full List</a>
+        </div>
+        <div class="table-responsive mt-3">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Child</th><th>Vaccine</th><th>Original Date</th><th>Preferred Date</th><th>Reason</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for req in reschedule_requests %}
+                    <tr>
+                        <td>{{ req.child.name }}<div class="small text-muted">{{ req.child.parent.name }}</div></td>
+                        <td>{{ req.vaccination_record.vaccine.name }}</td>
+                        <td>{{ req.vaccination_record.due_date.strftime('%d %b %Y') }}</td>
+                        <td><b>{{ req.preferred_date.strftime('%d %b %Y') }}</b></td>
+                        <td>{{ req.reason }}</td>
+                        <td class="text-nowrap">
+                            <form class="d-inline" method="post" action="{{ url_for('doctor.approve_reschedule', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill">Approve</button>
+                            </form>
+                            <form class="d-inline" method="post" action="{{ url_for('doctor.reject_reschedule', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-state">No pending reschedule requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{# Bootstrap modals kept outside <table> to preserve valid DOM structure #}
+{% for rec in pending_vaccines + upcoming_vaccines if rec.status != 'Upcoming' or rec.due_date.isoformat() <= now_date %}
+<div class="modal fade" id="verify{{ rec.id }}" tabindex="-1" aria-labelledby="verifyTitle{{ rec.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4">
+            <form method="post" action="{{ url_for('doctor.approve_vaccine', record_id=rec.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="verifyTitle{{ rec.id }}">Verify {{ rec.vaccine.name }} — {{ rec.child.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="givenDate{{ rec.id }}">Vaccination date</label>
+                    <input id="givenDate{{ rec.id }}" type="date" name="given_date" class="form-control"
+                           value="{{ now_date if rec.due_date.isoformat() > now_date else rec.due_date.isoformat() }}" max="{{ now_date }}" required>
+
+                    <label class="form-label mt-3" for="doctorNotes{{ rec.id }}">Doctor notes / Batch No.</label>
+                    <textarea id="doctorNotes{{ rec.id }}" name="doctor_notes" class="form-control" rows="3" placeholder="Optional clinical remarks or vaccine batch number"></textarea>
+
+                    <label class="form-label mt-3" for="proofImage{{ rec.id }}">Proof image (PNG/JPG/WEBP, optional)</label>
+                    <input id="proofImage{{ rec.id }}" type="file" name="proof_image" accept="image/png,image/jpeg,image/webp" class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success rounded-pill">Confirm Vaccinated</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

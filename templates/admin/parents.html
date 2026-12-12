@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Parent Accounts — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <h2 class="fw-bold text-dark mb-1"><i class="fas fa-users text-primary me-2"></i> Registered Parents Management</h2>
+        <p class="text-muted small mb-0">View registered rural parents, locations, and children count.</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="glass-card p-3 rounded-4 border-0 shadow-sm bg-white mb-4">
+        <form method="GET" action="{{ url_for('admin.parents') }}" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="search" class="form-control form-control-modern" placeholder="Search parent name, email, village..." value="{{ query }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-kidbloom w-100"><i class="fas fa-search me-1"></i> Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white" data-aos="fade-up">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Parent Name</th>
+                        <th>Email & Phone</th>
+                        <th>Village / District</th>
+                        <th>Registered Children</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in parents %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td><b>{{ p.name }}</b></td>
+                        <td>{{ p.email }}<div class="small text-muted">{{ p.phone }}</div></td>
+                        <td>{{ p.village }}, {{ p.district }} - {{ p.pincode }}</td>
+                        <td><span class="badge bg-primary rounded-pill">{{ p.children|length }} Children</span></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_parent', id=p.id) }}" onsubmit="return confirm('Are you sure you want to delete this parent account and all associated child records?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill"><i class="fas fa-trash"></i> Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">No parent accounts found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

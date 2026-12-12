@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Vaccination Timeline – {{ child.full_name }} | KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <a href="{{ url_for('parent.child_detail', child_id=child.id) }}" class="btn btn-sm btn-outline-secondary mb-2">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Child Profile
+      </a>
+      <h2 class="fw-bold mb-0">Immunization Schedule for {{ child.full_name }}</h2>
+      <p class="text-muted small">National Universal Immunization Programme (UIP) Timeline</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('parent.qr_card', child_id=child.id) }}" class="btn btn-kb-primary btn-sm">
+        <i class="fa-solid fa-qrcode me-1"></i> View QR Card
+      </a>
+      <a href="{{ url_for('parent.book_appointment', child_id=child.id) }}" class="btn btn-kb-secondary btn-sm">
+        <i class="fa-solid fa-calendar-plus me-1"></i> Book Appointment
+      </a>
+    </div>
+  </div>
+
+  <!-- Full Interactive Schedule Table -->
+  <div class="kb-card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th class="ps-4">Recommended Age</th>
+            <th>Vaccine & Dose</th>
+            <th>Disease Prevention</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in schedules %}
+            <tr>
+              <td class="ps-4 fw-bold">
+                {% if item.vaccine.recommended_age_weeks == 0 %}
+                  <span class="badge bg-danger rounded-pill">At Birth</span>
+                {% elif item.vaccine.recommended_age_weeks < 52 %}
+                  <span class="badge bg-primary rounded-pill">{{ item.vaccine.recommended_age_weeks }} Weeks</span>
+                {% else %}
+                  <span class="badge bg-purple rounded-pill" style="background-color: #C7B8E8;">{{ (item.vaccine.recommended_age_weeks / 52)|round(1) }} Years</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong class="text-primary d-block">{{ item.vaccine.name }}</strong>
+                <span class="badge bg-light text-dark border">Dose {{ item.dose_number }} of {{ item.vaccine.total_doses }} ({{ item.vaccine.code }})</span>
+              </td>
+              <td class="small text-secondary">{{ item.vaccine.target_disease }}</td>
+              <td>
+                <strong class="text-dark">{{ item.revised_due_date.strftime('%d-%m-%Y') }}</strong>
+                {% if item.revised_due_date != item.original_due_date %}
+                  <div class="text-muted small" style="font-size: 0.75rem;">(Orig: {{ item.original_due_date.strftime('%d-%m-%Y') }})</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.status == 'Completed' %}
+                  <span class="badge-status completed"><i class="fa-solid fa-circle-check"></i> Vaccinated</span>
+                {% elif item.status == 'Missed' %}
+                  <span class="badge-status missed"><i class="fa-solid fa-triangle-exclamation"></i> Missed</span>
+                {% elif item.status == 'Rescheduled' %}
+                  <span class="badge-status rescheduled"><i class="fa-solid fa-calendar-check"></i> Rescheduled</span>
+                {% elif item.status == 'Reschedule_Requested' %}
+                  <span class="badge-status reschedule-requested"><i class="fa-solid fa-hourglass"></i> Review Pending</span>
+                {% else %}
+                  <span class="badge-status pending"><i class="fa-solid fa-hourglass-start"></i> Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-end pe-4">
+                {% if item.status != 'Completed' %}
+                  <a href="{{ url_for('parent.book_appointment', child_id=child.id, vaccine_id=item.vaccine_id) }}" class="btn btn-sm btn-outline-primary me-1">
+                    Book
+                  </a>
+                  <a href="{{ url_for('parent.reschedule_vaccine', schedule_id=item.id) }}" class="btn btn-sm btn-outline-warning">
+                    Reschedule
+                  </a>
+                {% else %}
+                  <span class="text-success small fw-bold"><i class="fa-solid fa-check-double"></i> Done</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

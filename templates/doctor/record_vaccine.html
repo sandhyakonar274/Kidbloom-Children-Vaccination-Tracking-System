@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Record Vaccine Administration – Dr. {{ doctor.full_name }} | KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="kb-card p-4 p-md-5 shadow-lg bg-white border-0">
+        
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="kb-stat-icon green" style="width: 52px; height: 52px; font-size: 1.4rem;">
+            <i class="fa-solid fa-syringe text-success"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0 text-dark">Record Administered Vaccination</h3>
+            <small class="text-muted">{{ hospital.name }} | Dr. {{ doctor.full_name }}</small>
+          </div>
+        </div>
+
+        {% if selected_schedule %}
+          <!-- Selected Child & Vaccine Summary Box -->
+          <div class="p-3 bg-light rounded-4 border mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="fw-bold text-primary mb-0">{{ selected_child.full_name }} ({{ selected_child.child_code }})</h5>
+              <span class="badge bg-primary">{{ selected_child.age_display }}</span>
+            </div>
+            <div class="row g-2 small text-secondary">
+              <div class="col-6"><strong>Vaccine:</strong> {{ selected_schedule.vaccine.name }} (Dose {{ selected_schedule.dose_number }})</div>
+              <div class="col-6"><strong>Target Disease:</strong> {{ selected_schedule.vaccine.target_disease }}</div>
+              <div class="col-6"><strong>Scheduled Due:</strong> {{ selected_schedule.revised_due_date.strftime('%d-%m-%Y') }}</div>
+              <div class="col-6"><strong>Parent:</strong> {{ selected_child.parent.full_name }} ({{ selected_child.parent.phone_number }})</div>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('doctor.administer_vaccine') }}">
+          {% if selected_schedule %}
+            <input type="hidden" name="schedule_id" value="{{ selected_schedule.id }}">
+          {% else %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Enter Schedule ID or Search Child in Records First <span class="text-danger">*</span></label>
+              <input type="number" name="schedule_id" class="form-control py-2" placeholder="Schedule ID" required>
+              <div class="form-text small">Tip: Click 'Record Dose' from Today's Appointments or Child Records to auto-fill.</div>
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Vaccine Batch Number <span class="text-danger">*</span></label>
+              <input type="text" name="batch_number" class="form-control py-2" placeholder="e.g. BAT-ROTA-202601" list="inventoryBatchList" required>
+              <datalist id="inventoryBatchList">
+                {% for inv in inventory_batches %}
+                  <option value="{{ inv.batch_number }}">{{ inv.vaccine.code }} - Stock: {{ inv.stock_quantity }} doses</option>
+                {% endfor %}
+              </datalist>
+              <div class="form-text small">Select from available hospital stock to decrement inventory.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Date Administered <span class="text-danger">*</span></label>
+              <input type="date" name="administration_date" class="form-control py-2" value="{{ date_today if date_today else '' }}" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Adverse Reaction / Clinical Observation</label>
+              <select name="adverse_reaction" class="form-select py-2">
+                <option value="None reported / Healthy post-observation">None reported / Healthy post-observation (Normal)</option>
+                <option value="Mild low-grade fever (Paracetamol advised)">Mild low-grade fever (Paracetamol advised)</option>
+                <option value="Minor localized injection site swelling/pain">Minor localized injection site swelling/pain</option>
+                <option value="Fussiness / irritability post-dose">Fussiness / irritability post-dose</option>
+                <option value="Other observation (details in notes)">Other observation</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Doctor Clinical Notes</label>
+              <textarea name="notes" class="form-control" rows="3" placeholder="e.g. Baby examined, vitals normal, 30 min observation completed without AEFI."></textarea>
+            </div>
+
+            <div class="col-12 mt-4 d-flex gap-3">
+              <button type="submit" class="btn btn-kb-secondary btn-lg flex-grow-1 shadow">
+                <i class="fa-solid fa-circle-check me-2"></i> Confirm Administration & Update Inventory
+              </button>
+              <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                Cancel
+              </a>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

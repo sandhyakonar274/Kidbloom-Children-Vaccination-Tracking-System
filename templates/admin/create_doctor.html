@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Doctor Account — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-green text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-user-md fs-2" style="color:#102A43 !important;-webkit-text-fill-color:#102A43 !important;opacity:1 !important"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Provision Doctor Credentials</h2>
+                    <p class="text-muted small">Doctors cannot self-register. Only System Administrators can create and activate medical officer accounts.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.create_doctor') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Doctor Full Name</label>
+                            <input type="text" name="name" class="form-control form-control-modern" placeholder="Dr. Ramesh Deshmukh" required value="{{ form_data.name if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Medical Registration ID</label>
+                            <input type="text" name="registration_id" class="form-control form-control-modern" placeholder="MCI-2024-9842" required value="{{ form_data.registration_id if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Official Doctor Email</label>
+                            <input type="email" name="email" class="form-control form-control-modern" placeholder="dr.ramesh@chkkhed.gov.in" required value="{{ form_data.email if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Phone Number (10 digits)</label>
+                            <input type="tel" name="phone" class="form-control form-control-modern" placeholder="9822011223" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required value="{{ form_data.phone if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Assigned Hospital / PHC Facility</label>
+                            <select name="hospital_id" id="hospitalSelect" class="form-select form-control-modern" required>
+                                <option value="">Select hospital...</option>
+                                {% for h in hospitals %}
+                                    <option value="{{ h.id }}" data-name="{{ h.name }}" data-location="{{ h.location }}, {{ h.village }}, {{ h.district }} - {{ h.pincode }}">{{ h.name }} ({{ h.village }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Hospital Name</label>
+                            <input type="text" name="hospital_name" id="hospitalNameInput" class="form-control form-control-modern" placeholder="Auto-filled from selected hospital" required value="{{ form_data.hospital_name if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Hospital Location</label>
+                            <input type="text" name="hospital_location" id="hospitalLocationInput" class="form-control form-control-modern" placeholder="Auto-filled location" required value="{{ form_data.hospital_location if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Specialization</label>
+                            <input type="text" name="specialization" class="form-control form-control-modern" value="{{ form_data.specialization if form_data else 'Pediatrician / Medical Officer' }}">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold small text-muted">Assign Initial Password (min 8 chars)</label>
+                            <input type="password" name="password" class="form-control form-control-modern" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success rounded-pill w-100 py-3 fw-bold">
+                            <i class="fas fa-check-circle me-2"></i> Create &amp; Activate Doctor Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('hospitalSelect');
+    const nameInput = document.getElementById('hospitalNameInput');
+    const locInput = document.getElementById('hospitalLocationInput');
+    if (sel && nameInput && locInput) {
+        sel.addEventListener('change', () => {
+            const opt = sel.options[sel.selectedIndex];
+            if (opt && opt.dataset.name) {
+                nameInput.value = opt.dataset.name;
+                locInput.value = opt.dataset.location || '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

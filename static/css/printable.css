@@ -1,0 +1,39 @@
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+  .no-print, .kb-navbar, .kb-footer, .btn, .nav-tabs, footer {
+    display: none !important;
+  }
+  .digital-vaccine-card {
+    border: 2px solid #000 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    page-break-inside: avoid;
+  }
+  .card-top-ribbon {
+    background: #A9C9EC !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .badge-status {
+    border: 1px solid #666 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* FINAL OVERRIDE: dark, unmistakable navy icons */
+.icon-shape i, .icon-shape svg, .glass-card .icon-shape i, .glass-card .icon-shape svg,
+.feature-icon, .feature-icon i, .feature-icon svg, .module-icon, .module-icon i, .module-icon svg,
+.module-card i, .module-card svg, .dashboard-card i, .dashboard-card svg,
+.stat-card i, .card-header i, .glass-card i, .glass-card svg,
+.navbar-brand.brand-logo, .navbar-brand.brand-logo i, .navbar-brand.brand-logo svg {
+ color:#102A43 !important; fill:#102A43 !important; stroke:#102A43 !important;
+ -webkit-text-fill-color:#102A43 !important; opacity:1 !important; filter:none !important; text-shadow:none !important;
+}
+.badge-status-missed, .badge-status.missed { background:#DC3545 !important; background-color:#DC3545 !important; color:#fff !important; }

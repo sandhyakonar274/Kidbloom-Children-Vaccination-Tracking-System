@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}SMS Vaccine Reminders & Alerts – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <span class="badge bg-danger-subtle text-danger fw-bold px-3 py-1 rounded-pill mb-1">
+        <i class="fa-solid fa-comment-sms me-1"></i> SMS Alert Dispatcher
+      </span>
+      <h2 class="fw-bold mb-0">SMS Vaccination Reminders & Alerts</h2>
+      <p class="text-muted small mb-0">Automated mobile alerts dispatched to your registered 10-digit number: <strong>{{ parent.phone_number }}</strong></p>
+    </div>
+    <div>
+      <form method="POST" action="{{ url_for('parent.send_test_reminder') }}">
+        <button type="submit" class="btn btn-kb-secondary shadow-sm">
+          <i class="fa-solid fa-paper-plane me-1"></i> Dispatch Test SMS Alert
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reminder Info Card -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="kb-card p-4 h-100 bg-white border-start border-4 border-primary">
+        <h5 class="fw-bold text-primary mb-2"><i class="fa-solid fa-calendar-check me-2"></i> 7 Days Before</h5>
+        <p class="small text-muted mb-0">Automated advance notice sent 7 days prior to upcoming vaccination due dates to help parents plan transport to health centers.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="kb-card p-4 h-100 bg-white border-start border-4 border-warning">
+        <h5 class="fw-bold text-warning-emphasis mb-2"><i class="fa-solid fa-bell me-2 text-warning"></i> 1 Day Before</h5>
+        <p class="small text-muted mb-0">Urgent alert delivered 24 hours prior to remind parents of clinic timings and center locations.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="kb-card p-4 h-100 bg-white border-start border-4 border-danger">
+        <h5 class="fw-bold text-danger mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i> Missed Dose Alert</h5>
+        <p class="small text-muted mb-0">Sent immediately if a scheduled dose is missed, with direct instructions for rescheduling within the 3-month window.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dispatched Notifications Log -->
+  <div class="kb-card shadow-sm">
+    <div class="kb-card-header">
+      <span class="fs-5"><i class="fa-solid fa-list-check text-primary me-2"></i> Dispatched SMS Notification Log</span>
+    </div>
+    <div class="kb-card-body p-0">
+      {% if notifications %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Timestamp</th>
+                <th>Notification Type</th>
+                <th>Alert Title</th>
+                <th>Message Content</th>
+                <th>Recipient Phone</th>
+                <th class="text-center pe-4">Delivery Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for notif in notifications %}
+                <tr>
+                  <td class="ps-4 small text-muted">{{ notif.sent_at.strftime('%d-%m-%Y %H:%M') if notif.sent_at else notif.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ notif.notification_type }}</span>
+                  </td>
+                  <td><strong class="text-dark">{{ notif.title }}</strong></td>
+                  <td class="small text-secondary" style="max-width: 320px;">{{ notif.message }}</td>
+                  <td><code>{{ notif.phone_number }}</code></td>
+                  <td class="text-center pe-4">
+                    {% if notif.status == 'Sent' %}
+                      <span class="badge bg-success-subtle text-success fw-bold px-3 py-1"><i class="fa-solid fa-check me-1"></i> Delivered</span>
+                    {% elif notif.status == 'Pending' %}
+                      <span class="badge bg-warning-subtle text-warning fw-bold px-3 py-1"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                    {% else %}
+                      <span class="badge bg-danger-subtle text-danger fw-bold px-3 py-1"><i class="fa-solid fa-circle-xmark me-1"></i> Failed</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="fa-solid fa-inbox fs-2 mb-2 d-block"></i>
+          No SMS notifications logged yet. Click "Dispatch Test SMS Alert" above to verify delivery.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

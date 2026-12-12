@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}KidBloom — Child Vaccination & Healthcare Record Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span class="badge bg-primary-subtle text-primary border rounded-pill px-3 py-2 fs-6 mb-3 shadow-sm">
+                    <i class="fas fa-heartbeat me-1 text-danger"></i> Child Immunization &amp; Growth Management
+                </span>
+                <h1 class="hero-title fw-bold mb-4">Protect Every Smile.<br><span class="text-primary">Track Every Vaccine.</span></h1>
+                <p class="lead text-secondary mb-4">
+                    KidBloom connects parents, pediatricians, and healthcare centres to manage DOB-based UIP vaccination schedules, missed-dose rescheduling, child growth records, and privacy-safe QR digital cards.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-kidbloom btn-lg">
+                        <i class="fas fa-user-plus me-2"></i> Parent Access (Free)
+                    </a>
+                    <a href="{{ url_for('auth.doctor_login') }}" class="btn btn-outline-primary rounded-pill btn-lg px-4 fw-bold">
+                        <i class="fas fa-user-md me-2"></i> Doctor Portal
+                    </a>
+                    <a href="{{ url_for('hospital.login') }}" class="btn btn-outline-secondary rounded-pill btn-lg px-4 fw-bold">
+                        <i class="fas fa-hospital me-2"></i> For Clinics &amp; Hospitals
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-4 text-muted small">
+                    <div><i class="fas fa-shield-alt text-success me-1"></i> UIP Schedule Aligned</div>
+                    <div><i class="fas fa-qrcode text-info me-1"></i> Privacy-Safe QR Card</div>
+                    <div><i class="fas fa-hospital text-warning me-1"></i> Govt &amp; Private Cost Clarity</div>
+                </div>
+            </div>
+
+            <!-- Hero Summary Card -->
+            <div class="col-lg-6 text-center position-relative" data-aos="zoom-in" data-aos-delay="150">
+                <div class="glass-card p-4 p-md-5 rounded-5 position-relative shadow-lg border-0 bg-white">
+                    <div class="py-3 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-baby-carriage text-primary display-3 me-3"></i>
+                            <i class="fas fa-syringe text-danger display-3"></i>
+                            <i class="fas fa-hospital-user text-success display-3 ms-3"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark mb-2">Universal Immunization Program</h3>
+                        <p class="text-muted">Structured Digital Health &amp; Growth Tracking for Children (0 to 5 Years)</p>
+
+                        <div class="row g-3 mt-3">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-4 border h-100">
+                                    <h5 class="fw-bold text-success mb-1"><i class="fas fa-check-circle me-1"></i> ₹0 Govt UIP</h5>
+                                    <small class="text-muted">Free public immunization transparency</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-4 border h-100">
+                                    <h5 class="fw-bold text-primary mb-1"><i class="fas fa-qrcode me-1"></i> Tokenized QR</h5>
+                                    <small class="text-muted">No raw PII exposed in QR scans</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Database Statistics Section (Real DB Counts Only) -->
+<section class="py-5 bg-white shadow-sm" id="statsSection">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-light text-primary border rounded-pill px-3 py-1">Live Platform Snapshot</span>
+        </div>
+        <div class="row text-center g-4">
+            <div class="col-12 col-md-4" data-aos="fade-up" data-aos-delay="50">
+                <div class="p-3 rounded-4 bg-light border h-100">
+                    <i class="fas fa-child text-primary fs-1 mb-2"></i>
+                    <h2 class="fw-bold mb-0 text-dark counter-value" data-target="{{ total_children }}">{{ total_children }}</h2>
+                    <span class="text-muted small fw-bold">Children Registered</span>
+                </div>
+            </div>
+            <div class="col-12 col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="p-3 rounded-4 bg-light border h-100">
+                    <i class="fas fa-user-md text-info fs-1 mb-2"></i>
+                    <h2 class="fw-bold mb-0 text-dark counter-value" data-target="{{ doctors_count }}">{{ doctors_count }}</h2>
+                    <span class="text-muted small fw-bold">Active Doctors</span>
+                </div>
+            </div>
+            <div class="col-12 col-md-4" data-aos="fade-up" data-aos-delay="150">
+                <div class="p-3 rounded-4 bg-light border h-100">
+                    <i class="fas fa-hospital-alt text-danger fs-1 mb-2"></i>
+                    <h2 class="fw-bold mb-0 text-dark counter-value" data-target="{{ hospitals_count }}">{{ hospitals_count }}</h2>
+                    <span class="text-muted small fw-bold">Centres Listed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Cards Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-primary fw-bold text-uppercase tracking-wider">B2B2C Digital Healthcare Platform</span>
+            <h2 class="fw-bold text-dark display-6">Built for Families &amp; Pediatric Clinics</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-blue text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-calendar-alt fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Smart DOB Schedule Engine</h5>
+                    <p class="text-muted small mb-0">Auto-calculates the Universal Immunization Program schedule from birth to 5 years with upcoming and overdue dose detection.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-coral text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-calendar-plus fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Capacity-Controlled Rescheduling</h5>
+                    <p class="text-muted small mb-0">Parents request missed-dose rescheduling within a 3-month clinical window with atomic slot capacity and doctor approval.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="150">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-green text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-chart-line fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Growth &amp; Nutrition Tracking</h5>
+                    <p class="text-muted small mb-0">Chronological height, weight, and head circumference charts paired with doctor-authored diet and medical care plans.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-yellow text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-warehouse fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Hospital Stock Visibility</h5>
+                    <p class="text-muted small mb-0">Search nearby PHCs, CHCs, and pediatric clinics with live vaccine stock quantities and low-stock administrative alerts.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="250">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-purple text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-hand-holding-usd fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Govt vs Private Cost Clarity</h5>
+                    <p class="text-muted small mb-0">Transparent comparison between ₹0 Government UIP vaccines and private clinic prices so families can make informed choices.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="glass-card p-4 h-100 border-0 shadow-sm rounded-4">
+                    <div class="icon-shape bg-gradient-blue text-white rounded-4 p-3 d-inline-block mb-3">
+                        <i class="fas fa-qrcode fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Tokenized QR &amp; PDF Reports</h5>
+                    <p class="text-muted small mb-0">Privacy-preserving QR verification cards (zero PII in QR payloads) and downloadable ReportLab PDF immunization reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 0 to 5 Years Vaccine Timeline -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-success fw-bold text-uppercase">Universal Immunization Milestone</span>
+            <h2 class="fw-bold text-dark display-6">Vaccination Timeline (Birth to 5 Years)</h2>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="timeline-container">
+                    {% for age_grp in ['Birth', '6 Weeks', '10 Weeks', '14 Weeks', '9 Months', '16-24 Months', '5 Years'] %}
+                    <div class="timeline-item mb-4" data-aos="fade-right" data-aos-delay="{{ loop.index * 50 }}">
+                        <div class="glass-card p-4 rounded-4 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-baby me-2"></i> {{ age_grp }}</h5>
+                                <span class="badge bg-success rounded-pill">Govt UIP Scheduled</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-3">
+                                {% for v in vaccines if v.age_group == age_grp %}
+                                    <div class="border rounded-3 p-3 bg-light" style="flex: 1 1 240px; max-width: 360px;">
+                                        <div class="fw-bold text-dark mb-1">
+                                            <i class="fas fa-shield-virus text-primary me-2"></i>{{ v.name }}
+                                        </div>
+                                        <div class="small text-muted mb-1">
+                                            <strong>Protects against:</strong> {{ v.disease_prevented }}
+                                        </div>
+                                        <div class="small text-secondary">
+                                            {{ v.description or ('Recommended UIP dose (' ~ v.dose ~ ').') }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Database Inspector — phpMyAdmin View — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="fas fa-database me-1"></i> Live MySQL Inspection</span>
+                <h2 class="fw-bold text-dark mb-1"><i class="fas fa-table text-primary me-2"></i> Live Database Viewer (phpMyAdmin Style)</h2>
+                <p class="text-muted small mb-0">Direct relational database inspection, table browsing, and row deletion for admin controls.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <span class="badge bg-success rounded-pill p-2"><i class="fas fa-plug me-1"></i> Connected: `kidbloom`</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar: Database Tables List -->
+        <div class="col-lg-3" data-aos="fade-right">
+            <div class="glass-card p-3 rounded-4 border-0 shadow-sm bg-white">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="fas fa-folder text-warning me-2"></i> Database Tables ({{ tables|length }})
+                </h6>
+                <div class="list-group list-group-flush small">
+                    {% for t in tables %}
+                    <a href="{{ url_for('admin.live_database', table=t) }}" 
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded-3 mb-1 {% if current_table == t %}active fw-bold{% endif %}">
+                        <span><i class="fas fa-table me-2"></i> {{ t }}</span>
+                        <i class="fas fa-chevron-right small"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content: Selected Table Rows View -->
+        <div class="col-lg-9" data-aos="fade-left">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fas fa-database text-success me-2"></i> Table: <span class="text-primary">`{{ current_table }}`</span>
+                    </h5>
+                    <span class="badge bg-light text-dark border">Showing {{ rows|length }} Rows</span>
+                </div>
+
+                {% if rows %}
+                <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+                    <table class="table table-bordered table-striped table-hover align-middle table-live-db small mb-0">
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th># Action</th>
+                                {% for col in columns %}
+                                    <th>{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.delete_db_row') }}" onsubmit="return confirm('Delete row #{{ row.id if hasattr(row, 'id') else loop.index }} from table {{ current_table }}?');">
+                                        <input type="hidden" name="table_name" value="{{ current_table }}">
+                                        <input type="hidden" name="row_id" value="{{ row.id if hasattr(row, 'id') else loop.index }}">
+                                        <button type="submit" class="btn btn-danger btn-sm p-1 rounded" title="Delete Row">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                {% for col in columns %}
+                                    <td>
+                                        {% set val = getattr(row, col, '') %}
+                                        {% if val is none %}
+                                            <span class="text-muted fst-italic">NULL</span>
+                                        {% elif 'password' in col %}
+                                            <span class="text-muted small">•••••••• [Hashed]</span>
+                                        {% else %}
+                                            {{ val }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox display-3 text-muted mb-3"></i>
+                    <h5 class="text-muted">Table `{{ current_table }}` is currently empty (0 rows).</h5>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

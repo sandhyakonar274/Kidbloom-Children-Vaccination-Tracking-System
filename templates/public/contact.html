@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Contact & Support – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5">
+    <div class="col-lg-5">
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-3">Healthcare Support</span>
+      <h2 class="fw-bold mb-3">We Are Here For You & Your Child</h2>
+      <p class="text-muted mb-4">
+        Need assistance with vaccination scheduling, PHC center timings, or your child's digital immunization record? Reach out anytime.
+      </p>
+
+      <div class="kb-card p-4 mb-4 border-start border-4 border-success">
+        <h5 class="fw-bold text-success mb-2"><i class="fa-solid fa-phone-volume me-2"></i> Emergency Helplines</h5>
+        <div class="mb-2"><strong>National Ambulance Service:</strong> <span class="badge bg-danger fs-6">108</span></div>
+        <div class="mb-2"><strong>National Health Helpline:</strong> <span class="badge bg-primary fs-6">104</span></div>
+        <div><strong>Childline Emergency:</strong> <span class="badge bg-warning text-dark fs-6">1098</span></div>
+      </div>
+
+      <div class="kb-card p-4">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-map-location-dot me-2 text-primary"></i> Rural Health Operations</h5>
+        <p class="small text-muted mb-2"><i class="fa-solid fa-building-columns me-2 text-secondary"></i> Universal Immunization Programme (UIP) Division</p>
+        <p class="small text-muted mb-2"><i class="fa-solid fa-envelope me-2 text-secondary"></i> support@kidbloom.ruralhealth.gov.in</p>
+        <p class="small text-muted mb-0"><i class="fa-solid fa-clock me-2 text-secondary"></i> Mon - Sat: 08:00 AM - 06:00 PM</p>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="kb-card p-4 p-md-5 shadow">
+        <h3 class="fw-bold mb-4">Send a Message to Our Medical Desk</h3>
+        <form method="POST" action="{{ url_for('public.contact') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Your Name</label>
+              <input type="text" name="name" class="form-control rounded-3 py-2" placeholder="e.g. Ramesh Kumar" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">10-Digit Mobile Number</label>
+              <input type="tel" name="phone" class="form-control rounded-3 py-2" placeholder="e.g. 9876543210" maxlength="10" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Email Address (Optional)</label>
+              <input type="email" name="email" class="form-control rounded-3 py-2" placeholder="name@example.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Your Query or Feedback</label>
+              <textarea name="message" class="form-control rounded-3" rows="4" placeholder="Describe your question or difficulty..." required></textarea>
+            </div>
+            <div class="col-12 mt-4">
+              <button type="submit" class="btn btn-kb-primary btn-lg w-100">
+                <i class="fa-solid fa-paper-plane me-2"></i> Submit Inquiry
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

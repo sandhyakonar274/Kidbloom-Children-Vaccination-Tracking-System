@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Representative Login — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-blue text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-hospital-user fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Hospital Representative Portal</h3>
+                    <p class="text-muted small">Manage institutional verification, real vaccine batches, doctor staff, appointments, and subscriptions.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('hospital.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Representative Email</label>
+                        <input type="email" name="email" class="form-control form-control-modern" required autocomplete="email">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">Password</label>
+                        <input type="password" name="password" class="form-control form-control-modern" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-kidbloom w-100 py-3 rounded-pill fw-bold mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Sign In to Hospital Portal
+                    </button>
+                </form>
+
+                <div class="text-center small text-muted">
+                    New hospital or clinic? <a href="{{ url_for('hospital.register') }}" class="fw-bold text-primary">Register &amp; Verify Institution</a>
+                    <div class="mt-2"><a href="{{ url_for('pricing') }}" class="fw-bold text-secondary">View Hospital Subscription Plans &amp; Pilot Inquiry</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

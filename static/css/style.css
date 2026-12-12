@@ -1,0 +1,1908 @@
+/* 
+   KidBloom — Rural Children Vaccination Tracking System
+   Ultra-Vibrant, Child-Friendly & Colorful Modern Stylesheet
+*/
+
+:root {
+  --primary: #9ABFE3;
+  --primary-light: #A9C9EC;
+  --secondary: #B9B4E8;
+  --secondary-light: #D8C9E8;
+  --accent-pink: #E8B7CC;
+  --accent-coral: #E7B6C8;
+  --accent-yellow: #F1DDB0;
+  --accent-orange: #E8C5D5;
+  --accent-purple: #C7B8E8;
+  --accent-indigo: #B7BCE5;
+  
+  --bg-gradient: linear-gradient(135deg, #EDF4FB 0%, #FBF0F5 40%, #F2EAF8 70%, #EAF0FA 100%);
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --text-main: #1A202C;
+  --text-muted: #4A5568;
+  --shadow-sm: 0 8px 25px rgba(0, 131, 176, 0.08);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 10px 30px rgba(255, 65, 108, 0.2);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+}
+
+[data-theme="dark"] {
+  --bg-gradient: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+  --card-bg: rgba(23, 25, 35, 0.92);
+  --text-main: #F7FAFC;
+  --text-muted: #CBD5E0;
+  --shadow-sm: 0 8px 25px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+body {
+  font-family: 'Poppins', 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+/* Navbar with Vibrant Rainbow Accent Line */
+.navbar-kidbloom {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 6px 25px rgba(0, 180, 219, 0.15);
+  border-bottom: 3px solid;
+  border-image: linear-gradient(to right, #E8B7CC, #C7B8E8, #A9C9EC) 1;
+}
+
+[data-theme="dark"] .navbar-kidbloom {
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.brand-logo {
+  font-weight: 800;
+  font-size: 1.7rem;
+  background: linear-gradient(45deg, #E8B7CC, #E8C5D5, #B9B4E8, #A9C9EC, #C7B8E8);
+  background-size: 300% 300%;
+  animation: gradientShift 6s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.nav-link {
+  font-weight: 700;
+  color: var(--text-main) !important;
+  border-radius: 14px;
+  padding: 8px 18px !important;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.nav-link:hover, .nav-link.active {
+  background: linear-gradient(135deg, rgba(0, 180, 219, 0.15), rgba(56, 239, 125, 0.15));
+  color: #9ABFE3 !important;
+  transform: translateY(-3px) scale(1.04);
+}
+
+/* Glassmorphic Rounded Cards */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.glass-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(0, 180, 219, 0.4);
+}
+
+/* Ultra Vibrant Colorful Stat Widgets */
+.stat-card {
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+}
+
+.bg-gradient-blue { background: linear-gradient(135deg, #A9C9EC 0%, #9ABFE3 100%); }
+.bg-gradient-green { background: linear-gradient(135deg, #B9B4E8 0%, #D8C9E8 100%); }
+.bg-gradient-coral { background: linear-gradient(135deg, #E8B7CC 0%, #E7B6C8 100%); }
+.bg-gradient-yellow { background: linear-gradient(135deg, #E8C5D5 0%, #F1DDB0 100%); }
+.bg-gradient-purple { background: linear-gradient(135deg, #C7B8E8 0%, #B7BCE5 100%); }
+.bg-gradient-teal { background: linear-gradient(135deg, #C5DDF0 0%, #B5CDEB 100%); }
+
+/* Animated Pulsing Status Badges */
+.badge-status-completed {
+  background: linear-gradient(135deg, #B9B4E8, #D8C9E8) !important;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(56, 239, 125, 0.4);
+}
+.badge-status-upcoming {
+  background: linear-gradient(135deg, #A9C9EC, #9ABFE3) !important;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 180, 219, 0.4);
+}
+.badge-status-missed {
+  background: linear-gradient(135deg, #E8B7CC, #E7B6C8) !important;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-weight: 700;
+  animation: pulseRed 2s infinite;
+}
+.badge-status-pending {
+  background: linear-gradient(135deg, #E8C5D5, #F1DDB0) !important;
+  color: #1A202C;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-weight: 800;
+  animation: pulseYellow 2s infinite;
+}
+
+@keyframes pulseRed {
+  0% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(255, 65, 108, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0); }
+}
+
+@keyframes pulseYellow {
+  0% { box-shadow: 0 0 0 0 rgba(255, 200, 55, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(255, 200, 55, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 200, 55, 0); }
+}
+
+/* Custom Colorful Buttons */
+.btn-kidbloom {
+  background: linear-gradient(135deg, #E8B7CC 0%, #E8C5D5 50%, #A9C9EC 100%);
+  background-size: 200% auto;
+  color: white !important;
+  font-weight: 800;
+  border-radius: 30px;
+  padding: 12px 32px;
+  border: none;
+  box-shadow: 0 6px 20px rgba(255, 65, 108, 0.35);
+  transition: all 0.4s ease;
+}
+.btn-kidbloom:hover {
+  background-position: right center;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(0, 180, 219, 0.45);
+}
+
+.btn-doctor-action {
+  background: linear-gradient(135deg, #B9B4E8, #D8C9E8);
+  color: white !important;
+  font-weight: 700;
+  border-radius: 30px;
+  padding: 8px 20px;
+  border: none;
+  box-shadow: 0 4px 15px rgba(56, 239, 125, 0.35);
+}
+.btn-doctor-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(56, 239, 125, 0.5);
+}
+
+/* Timeline Cards */
+.timeline-item .glass-card {
+  border-left: 6px solid #A9C9EC;
+}
+
+/* Printable QR Card */
+.qr-printable-card {
+  background: white;
+  border: 4px dashed #E8B7CC;
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Footer Styling */
+footer {
+  background: linear-gradient(135deg, #F4EAF4 0%, #E9EDF9 50%, #E5EFF9 100%);
+  color: #625B70;
+  padding: 50px 0 25px;
+  margin-top: auto;
+  border-top: 4px solid #A9C9EC;
+}
+
+
+/* KidBloom enhanced healthcare UI */
+.kb-hero{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:28px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#A9C9EC,#C5DCCF,#C7B8E8);box-shadow:0 14px 35px rgba(13,110,253,.18);}
+.kb-card{background:#fff;border:1px solid #e7eef6;border-radius:20px;box-shadow:0 8px 24px rgba(30,55,90,.07);transition:transform .25s ease,box-shadow .25s ease;}
+.kb-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(30,55,90,.1);}
+.metric-card{height:100%;padding:20px;border-radius:18px;background:linear-gradient(180deg,#fff,#f5f9ff);border:1px solid #e3ebf5;box-shadow:0 7px 18px rgba(30,55,90,.06);}
+.metric-card span{display:block;font-size:.78rem;color:#718096;text-transform:uppercase;font-weight:800;letter-spacing:.04em}.metric-card strong{display:block;margin-top:7px;font-size:1.35rem;color:#17324d}
+.chart-wrap{height:310px;position:relative}.empty-state{padding:35px;text-align:center;color:#7b8794;background:#f8fafc;border:1px dashed #d8e2ed;border-radius:16px}.recommendation-card{padding:16px;border-radius:16px;border:1px solid #e4edf5;background:#fbfdff}.diet-card{border-left:5px solid #C5DCCF}.medical-card{border-left:5px solid #A9C9EC}
+@media(max-width:768px){.kb-hero{flex-direction:column;align-items:flex-start}.table{font-size:.86rem}.chart-wrap{height:260px}}
+
+/* Bubblegum pink refresh — visual styling only */
+:root {
+  --primary: #E879A8;
+  --primary-light: #F4A6C5;
+  --secondary: #C7A7E8;
+  --secondary-light: #E4D4F5;
+  --accent-pink: #F28FB8;
+  --accent-coral: #F4A0BD;
+  --accent-yellow: #F8D9E6;
+  --accent-orange: #F6B7D0;
+  --accent-purple: #C8B0ED;
+  --accent-indigo: #B8C7F0;
+  --bg-gradient: linear-gradient(135deg, #FFF1F7 0%, #FCE7F1 45%, #F2EAFE 78%, #EAF0FF 100%);
+  --shadow-sm: 0 8px 25px rgba(220, 105, 155, 0.10);
+  --shadow-glow: 0 10px 30px rgba(232, 121, 168, 0.18);
+}
+.navbar-kidbloom {
+  box-shadow: 0 6px 25px rgba(220, 105, 155, 0.12);
+  border-image: linear-gradient(to right, #F28FB8, #C8B0ED, #B8C7F0) 1;
+}
+.brand-logo {
+  background-image: linear-gradient(45deg, #E879A8, #F4A6C5, #C7A7E8, #AFC4F0);
+}
+.nav-link:hover, .nav-link.active {
+  background: linear-gradient(135deg, rgba(242, 143, 184, 0.18), rgba(199, 167, 232, 0.16));
+  color: #D95F96 !important;
+}
+.glass-card:hover { border-color: rgba(232, 121, 168, 0.32); }
+.bg-gradient-blue { background: linear-gradient(135deg, #F6B8D2 0%, #E879A8 100%); }
+.bg-gradient-green { background: linear-gradient(135deg, #E7D7F6 0%, #D2B9EF 100%); }
+.bg-gradient-coral { background: linear-gradient(135deg, #F5A0C0 0%, #E879A8 100%); }
+.bg-gradient-yellow { background: linear-gradient(135deg, #F8D9E6 0%, #F5BED5 100%); }
+.bg-gradient-purple { background: linear-gradient(135deg, #D9C7F2 0%, #B8C7F0 100%); }
+.bg-gradient-teal { background: linear-gradient(135deg, #DCCCF4 0%, #C6D4F5 100%); }
+.badge-status-missed,
+.badge-status.missed {
+  background: #DC3545 !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.22);
+}
+.kb-hero {
+  background: linear-gradient(135deg, #E879A8, #F4A6C5 48%, #C7A7E8) !important;
+  box-shadow: 0 14px 35px rgba(220, 105, 155, 0.16) !important;
+}
+
+
+/* Requested theme update: sky blue #ADE1FB; preserve red for Missed status */
+:root {
+  --primary: #ADE1FB;
+  --primary-light: #D1EEFD;
+  --secondary: #C7DDF8;
+  --secondary-light: #E5F3FD;
+  --accent-pink: #D6EAFB;
+  --accent-coral: #C6E6FA;
+  --accent-yellow: #EAF6FD;
+  --accent-orange: #D6EEFC;
+  --accent-purple: #D6E5FA;
+  --accent-indigo: #C8E3F8;
+  --bg-gradient: linear-gradient(135deg, #F7FCFF 0%, #EAF7FE 48%, #F2F8FF 100%);
+  --shadow-sm: 0 8px 25px rgba(83, 166, 208, 0.10);
+  --shadow-glow: 0 10px 30px rgba(83, 166, 208, 0.18);
+}
+.navbar-kidbloom {
+  box-shadow: 0 6px 25px rgba(83, 166, 208, 0.12);
+  border-image: linear-gradient(to right, #ADE1FB, #C7DDF8, #D6E5FA) 1;
+}
+.brand-logo { background-image: linear-gradient(45deg, #73BFE8, #ADE1FB, #C7DDF8, #D6E5FA); }
+.nav-link:hover, .nav-link.active {
+  background: linear-gradient(135deg, rgba(173, 225, 251, 0.35), rgba(199, 221, 248, 0.28));
+  color: #398AB8 !important;
+}
+.glass-card:hover { border-color: rgba(83, 166, 208, 0.32); }
+.bg-gradient-blue { background: linear-gradient(135deg, #D4F0FD 0%, #ADE1FB 100%); }
+.bg-gradient-green { background: linear-gradient(135deg, #E2F3FD 0%, #C7E8FA 100%); }
+.bg-gradient-coral { background: linear-gradient(135deg, #C6E6FA 0%, #ADE1FB 100%); }
+.bg-gradient-yellow { background: linear-gradient(135deg, #EAF6FD 0%, #D6EEFC 100%); }
+.bg-gradient-purple { background: linear-gradient(135deg, #D6E5FA 0%, #C7DDF8 100%); }
+.bg-gradient-teal { background: linear-gradient(135deg, #D6EEFC 0%, #C6E6FA 100%); }
+.badge-status-upcoming { background: linear-gradient(135deg, #ADE1FB, #8CCDED) !important; }
+.btn-kidbloom {
+  background: linear-gradient(135deg, #ADE1FB 0%, #C7DDF8 55%, #D6E5FA 100%);
+  box-shadow: 0 6px 20px rgba(83, 166, 208, 0.24);
+}
+.btn-kidbloom:hover { box-shadow: 0 12px 28px rgba(83, 166, 208, 0.28); }
+.btn-doctor-action { background: linear-gradient(135deg, #C7DDF8, #D6E5FA); }
+.timeline-item .glass-card { border-left-color: #ADE1FB; }
+.qr-printable-card { border-color: #ADE1FB; }
+footer { background: linear-gradient(135deg, #F7FCFF 0%, #EAF7FE 50%, #E5F3FD 100%); border-top-color: #ADE1FB; }
+.kb-hero { background: linear-gradient(135deg, #ADE1FB, #C6E6FA 48%, #C7DDF8) !important; box-shadow: 0 14px 35px rgba(83, 166, 208, 0.16) !important; }
+.badge-status-missed, .badge-status.missed {
+  background: #DC3545 !important; background-image: none !important; color: #fff !important;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.22);
+}
+
+/* Accessibility/contrast refinement for the sky-blue theme */
+:root {
+  --text-main: #172B3A;
+  --text-muted: #43586A;
+}
+body { color: #172B3A; }
+p, .text-muted, small, .form-text, .lead { color: #43586A !important; }
+.nav-link { color: #172B3A !important; }
+.nav-link:hover, .nav-link.active { color: #245F83 !important; }
+.btn-kidbloom, .btn-doctor-action,
+.navbar-kidbloom .btn, .kb-hero .btn {
+  color: #17364A !important;
+  font-weight: 800;
+}
+.stat-card { color: #17364A; }
+.badge-status-completed, .badge-status-upcoming, .badge-status-pending {
+  color: #17364A !important;
+  box-shadow: 0 3px 10px rgba(23, 54, 74, 0.12);
+}
+.badge-status-missed, .badge-status.missed { color: #fff !important; background: #DC3545 !important; }
+.kb-hero { color: #17364A !important; }
+.kb-hero p, .kb-hero .lead { color: #304D61 !important; }
+.metric-card span, .empty-state, .recommendation-card { color: #43586A; }
+
+/* Logo and module icon visibility refinement: retain #ADE1FB backgrounds */
+.brand-logo {
+  background-image: linear-gradient(45deg, #287BA8, #236A9A, #405A9D, #356E9B) !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #245F83 !important;
+  font-weight: 850;
+}
+.brand-logo > i,
+.navbar-brand i {
+  color: #287BA8 !important;
+  -webkit-text-fill-color: #287BA8 !important;
+  opacity: 1 !important;
+}
+/* Make decorative and module icons clearer instead of faint */
+.opacity-25 { opacity: .55 !important; }
+.opacity-50 { opacity: .82 !important; }
+.opacity-75 { opacity: .92 !important; }
+.stat-card i,
+.card-header i,
+.glass-card i,
+.module-icon,
+.feature-icon,
+.dashboard-card i {
+  filter: saturate(1.12) brightness(.82);
+}
+/* Preserve the alert color for missed vaccine statuses */
+.badge-status-missed,
+.badge-status.missed { background-color: #DC3545 !important; color: #fff !important; }
+
+
+/* Final icon/logo contrast pass: keep the sky-blue theme, darken pale module artwork */
+.brand-logo {
+  background-image: linear-gradient(45deg, #1F638C, #205B86, #304F8A, #245F83) !important;
+  color: #205B86 !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
+.brand-logo > i, .navbar-brand i, .navbar-brand svg {
+  color: #205B86 !important;
+  fill: #205B86 !important;
+  -webkit-text-fill-color: #205B86 !important;
+  opacity: 1 !important;
+}
+/* Icon tiles in feature/module cards */
+.feature-icon, .module-icon, .feature-card .icon, .feature-card .feature-icon,
+.glass-card .feature-icon, .glass-card .module-icon {
+  color: #286F99 !important;
+  opacity: 1 !important;
+}
+.feature-icon i, .module-icon i, .feature-icon svg, .module-icon svg,
+.feature-card i, .feature-card svg, .glass-card .feature-icon i,
+.glass-card .module-icon i, .dashboard-card i, .dashboard-card svg {
+  color: #286F99 !important;
+  fill: #286F99 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* Override pale gray inline icon styles inside the six module tiles */
+.feature-icon [style*="color"], .module-icon [style*="color"],
+.feature-card i[style*="color"], .glass-card i[style*="color"] {
+  color: #286F99 !important;
+}
+/* Savings badge and other blue panels need dark text/icons for legibility */
+.bg-gradient-blue, .bg-gradient-green, .bg-gradient-coral, .bg-gradient-yellow,
+.bg-gradient-purple, .bg-gradient-teal, .kb-hero {
+  color: #17364A;
+}
+.bg-gradient-blue i, .bg-gradient-blue svg, .kb-hero i, .kb-hero svg {
+  opacity: 1 !important;
+}
+.badge-status-missed, .badge-status.missed { background: #DC3545 !important; color: #fff !important; }
+
+
+/* Requested final palette: dark navy branding and module icons */
+:root { --kb-icon-navy: #17324D; }
+.brand-logo {
+  background-image: none !important;
+  color: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+  text-shadow: none !important;
+}
+.brand-logo > i, .navbar-brand i, .navbar-brand svg,
+.navbar-brand .brand-icon, .brand-logo svg {
+  color: #17324D !important;
+  fill: #17324D !important;
+  stroke: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+  opacity: 1 !important;
+}
+.feature-icon, .module-icon, .feature-card .icon, .feature-card .feature-icon,
+.glass-card .feature-icon, .glass-card .module-icon, .stat-card i,
+.card-header i, .dashboard-card i, .dashboard-card svg, .feature-card i,
+.feature-card svg, .glass-card i, .glass-card svg, .module-card i, .module-card svg {
+  color: #17324D !important;
+  fill: #17324D !important;
+  stroke: #17324D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.feature-icon [style*="color"], .module-icon [style*="color"],
+.feature-card i[style*="color"], .glass-card i[style*="color"] {
+  color: #17324D !important;
+}
+/* Keep missed vaccine indicators red and preserve the sky-blue page background. */
+.badge-status-missed, .badge-status.missed {
+  background: #DC3545 !important; background-color: #DC3545 !important; color: #fff !important;
+}
+
+
+/* High-specificity fix for the pale icons shown in the feature tiles and navbar. */
+.navbar-brand.brand-logo,
+.navbar-brand.brand-logo:link,
+.navbar-brand.brand-logo:visited {
+  color: #17324D !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #17324D !important;
+}
+.navbar-brand.brand-logo > i,
+.navbar-brand.brand-logo > .text-danger,
+.navbar-brand.brand-logo svg,
+.navbar-brand.brand-logo .brand-icon {
+  color: #17324D !important;
+  fill: #17324D !important;
+  stroke: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* Homepage feature tiles use .icon-shape (not .feature-icon). */
+.icon-shape > i,
+.icon-shape > svg,
+.icon-shape i,
+.icon-shape svg,
+.glass-card .icon-shape i,
+.glass-card .icon-shape svg {
+  color: #17324D !important;
+  fill: #17324D !important;
+  stroke: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* Ensure pale decorative icons in module and dashboard cards are legible. */
+.stat-card > i, .dashboard-card > i, .module-card > i,
+.feature-card > i, .feature-card .icon, .module-icon, .feature-icon {
+  color: #17324D !important;
+  fill: #17324D !important;
+  stroke: #17324D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* Preserve the red missed-vaccine status. */
+.badge-status-missed, .badge-status.missed {
+  background: #DC3545 !important;
+  background-color: #DC3545 !important;
+  color: #fff !important;
+}
+
+/* FINAL OVERRIDE: dark, unmistakable navy icons */
+.icon-shape i, .icon-shape svg, .glass-card .icon-shape i, .glass-card .icon-shape svg,
+.feature-icon, .feature-icon i, .feature-icon svg, .module-icon, .module-icon i, .module-icon svg,
+.module-card i, .module-card svg, .dashboard-card i, .dashboard-card svg,
+.stat-card i, .card-header i, .glass-card i, .glass-card svg,
+.navbar-brand.brand-logo, .navbar-brand.brand-logo i, .navbar-brand.brand-logo svg {
+ color:#102A43 !important; fill:#102A43 !important; stroke:#102A43 !important;
+ -webkit-text-fill-color:#102A43 !important; opacity:1 !important; filter:none !important; text-shadow:none !important;
+}
+.badge-status-missed, .badge-status.missed { background:#DC3545 !important; background-color:#DC3545 !important; color:#fff !important; }
+
+
+/* Targeted fixes for the two screenshots: dashboard cards should not all read as blue,
+   and the cost-savings panel must have readable dark text on its light-blue background. */
+.doctor-dashboard-stats .doctor-stat-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #17324D !important;
+  border: 1px solid #D5E4EE !important;
+  border-top: 4px solid #ADE1FB !important;
+  box-shadow: 0 8px 22px rgba(16, 42, 67, 0.08) !important;
+}
+.doctor-dashboard-stats .doctor-stat-card small,
+.doctor-dashboard-stats .doctor-stat-card h2 {
+  color: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+}
+.doctor-dashboard-stats .doctor-stat-card > i {
+  color: #17324D !important;
+  fill: #17324D !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.doctor-dashboard-stats .doctor-stat-card.status-missed > i {
+  color: #DC3545 !important;
+  fill: #DC3545 !important;
+}
+.cost-savings-panel,
+.cost-savings-panel.text-white,
+.glass-card.cost-savings-panel {
+  color: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+}
+.cost-savings-panel h4,
+.cost-savings-panel h5,
+.cost-savings-panel p,
+.cost-savings-panel small,
+.cost-savings-panel b,
+.cost-savings-panel i,
+.cost-savings-panel .display-3 {
+  color: #17324D !important;
+  -webkit-text-fill-color: #17324D !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+.cost-savings-panel .bg-white.bg-opacity-25 {
+  background: rgba(255,255,255,0.72) !important;
+}
+
+
+/* ==========================================
+   KIDBLOOM - DARK MODE VISIBILITY FIX
+   Light mode remains unchanged
+   ========================================== */
+
+[data-theme="dark"] body {
+    background: linear-gradient(135deg, #101827, #17263a, #202d43) !important;
+    background-attachment: fixed;
+    color: #edf4fc !important;
+}
+
+/* Main sections and light backgrounds */
+[data-theme="dark"] main,
+[data-theme="dark"] main > section,
+[data-theme="dark"] section.bg-white,
+[data-theme="dark"] section.bg-light,
+[data-theme="dark"] .container-fluid {
+    color: #edf4fc;
+}
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .bg-body,
+[data-theme="dark"] .bg-body-tertiary {
+    background-color: #172334 !important;
+    background-image: none !important;
+}
+
+/* Navbar */
+[data-theme="dark"] .navbar-kidbloom {
+    background: #101827 !important;
+    border-bottom-color: #526b89;
+}
+
+[data-theme="dark"] .navbar-kidbloom .nav-link,
+[data-theme="dark"] .navbar-kidbloom .nav-link i {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc !important;
+}
+
+[data-theme="dark"] .navbar-kidbloom .nav-link:hover,
+[data-theme="dark"] .navbar-kidbloom .nav-link.active {
+    background: #263b54 !important;
+    color: #ffffff !important;
+}
+
+/* Cards and panels */
+[data-theme="dark"] .card,
+[data-theme="dark"] .glass-card,
+[data-theme="dark"] .feature-card,
+[data-theme="dark"] .module-card,
+[data-theme="dark"] .dashboard-card,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .hospital-card,
+[data-theme="dark"] .accordion-item,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .list-group-item {
+    background-color: #1b293b !important;
+    color: #edf4fc !important;
+    border-color: #394d65 !important;
+}
+
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .card-footer,
+[data-theme="dark"] .accordion-button {
+    background-color: #24364c !important;
+    color: #f3f7fc !important;
+    border-color: #394d65 !important;
+}
+
+/* Headings and ordinary text */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6,
+[data-theme="dark"] p,
+[data-theme="dark"] li,
+[data-theme="dark"] label,
+[data-theme="dark"] small,
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] .text-body,
+[data-theme="dark"] .lead {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc;
+}
+
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-secondary,
+[data-theme="dark"] .text-body-secondary,
+[data-theme="dark"] .form-text {
+    color: #b9c8da !important;
+    -webkit-text-fill-color: #b9c8da;
+}
+
+/* Links */
+[data-theme="dark"] a:not(.btn):not(.navbar-brand) {
+    color: #9dccff;
+}
+
+[data-theme="dark"] a:not(.btn):not(.navbar-brand):hover {
+    color: #ffffff;
+}
+
+/* Forms and dropdown options */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .input-group-text,
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+    background-color: #101827 !important;
+    color: #edf4fc !important;
+    border-color: #50647c !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+    color: #aebdd0 !important;
+    opacity: 1;
+}
+
+[data-theme="dark"] option {
+    background-color: #172334;
+    color: #edf4fc;
+}
+
+/* Tables */
+[data-theme="dark"] .table,
+[data-theme="dark"] .table th,
+[data-theme="dark"] .table td {
+    color: #edf4fc !important;
+    border-color: #394d65 !important;
+}
+
+[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #243449 !important;
+    color: #edf4fc !important;
+}
+
+/* Icons: keep them clear against dark backgrounds */
+[data-theme="dark"] .icon-shape,
+[data-theme="dark"] .feature-icon,
+[data-theme="dark"] .module-icon,
+[data-theme="dark"] .kb-stat-icon {
+    background-color: #d8edff !important;
+    border-color: #a9d4f5 !important;
+}
+
+[data-theme="dark"] .icon-shape i,
+[data-theme="dark"] .feature-icon i,
+[data-theme="dark"] .module-icon i,
+[data-theme="dark"] .kb-stat-icon i {
+    color: #17324d !important;
+    -webkit-text-fill-color: #17324d !important;
+}
+
+/* Logos: preserve original colors and visibility */
+[data-theme="dark"] .navbar-brand img,
+[data-theme="dark"] .brand-logo img,
+[data-theme="dark"] img.logo {
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: drop-shadow(0 1px 4px rgba(255,255,255,0.2));
+}
+
+/* Footer */
+[data-theme="dark"] footer {
+    background-color: #0b1220 !important;
+    color: #edf4fc !important;
+}
+
+[data-theme="dark"] footer p,
+[data-theme="dark"] footer a,
+[data-theme="dark"] footer li {
+    color: #c7d5e5 !important;
+}
+
+/* Borders and separators */
+[data-theme="dark"] .border,
+[data-theme="dark"] hr {
+    border-color: #394d65 !important;
+}
+
+
+/* =========================================
+   KIDBLOOM - EXTRA DARK MODE FIXES
+   ========================================= */
+
+/* Homepage sections that remain light */
+html[data-theme="dark"] section.bg-white,
+html[data-theme="dark"] section.bg-light,
+html[data-theme="dark"] #statsSection {
+    background: #111c2d !important;
+    background-color: #111c2d !important;
+}
+
+/* Cards and nested light panels */
+html[data-theme="dark"] .p-3.bg-light,
+html[data-theme="dark"] .p-3.bg-white,
+html[data-theme="dark"] .p-4.bg-white,
+html[data-theme="dark"] .rounded-4.bg-light,
+html[data-theme="dark"] .rounded-4.bg-white,
+html[data-theme="dark"] .border.bg-light,
+html[data-theme="dark"] .border.bg-white {
+    background: #1b293b !important;
+    background-color: #1b293b !important;
+    border-color: #3b506a !important;
+}
+
+/* Fix headings and descriptions inside feature cards */
+html[data-theme="dark"] .glass-card h1,
+html[data-theme="dark"] .glass-card h2,
+html[data-theme="dark"] .glass-card h3,
+html[data-theme="dark"] .glass-card h4,
+html[data-theme="dark"] .glass-card p,
+html[data-theme="dark"] .glass-card span,
+html[data-theme="dark"] .glass-card small,
+html[data-theme="dark"] .feature-card h3,
+html[data-theme="dark"] .feature-card p,
+html[data-theme="dark"] .timeline-item,
+html[data-theme="dark"] .timeline-item h5,
+html[data-theme="dark"] .timeline-item p {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc !important;
+}
+
+/* Fix Bootstrap dark text classes */
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-body,
+html[data-theme="dark"] .fw-bold.text-dark,
+html[data-theme="dark"] h1.text-dark,
+html[data-theme="dark"] h2.text-dark,
+html[data-theme="dark"] h3.text-dark {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc !important;
+}
+
+/* Fix pale inline backgrounds */
+html[data-theme="dark"] [style*="background-color: #f1f5f9"],
+html[data-theme="dark"] [style*="background-color:#f1f5f9"],
+html[data-theme="dark"] [style*="background-color: #ffffff"],
+html[data-theme="dark"] [style*="background-color:#ffffff"],
+html[data-theme="dark"] [style*="background-color: white"] {
+    background: #172334 !important;
+    background-color: #172334 !important;
+}
+
+/* Keep gradient icons visible */
+html[data-theme="dark"] .bg-gradient-blue,
+html[data-theme="dark"] .bg-gradient-green,
+html[data-theme="dark"] .bg-gradient-coral,
+html[data-theme="dark"] .bg-gradient-yellow,
+html[data-theme="dark"] .bg-gradient-purple {
+    filter: brightness(1.12);
+}
+
+/* Make links and icons stand out */
+html[data-theme="dark"] .text-primary,
+html[data-theme="dark"] .text-info {
+    color: #91caff !important;
+    -webkit-text-fill-color: #91caff !important;
+}
+
+html[data-theme="dark"] .fas,
+html[data-theme="dark"] .far,
+html[data-theme="dark"] .fa-solid,
+html[data-theme="dark"] .fa-regular {
+    opacity: 1;
+}
+
+/* Improve timeline readability */
+html[data-theme="dark"] .timeline-container .border {
+    background-color: #1b293b !important;
+    border-color: #3b506a !important;
+}
+
+html[data-theme="dark"] .timeline-container .text-muted {
+    color: #bdcce0 !important;
+    -webkit-text-fill-color: #bdcce0 !important;
+}
+
+
+/* ============================================
+   FINAL FIX: MOTHER PORTAL, FOOTER & COST PAGES
+   ============================================ */
+
+/* General page readability */
+html[data-theme="dark"] body {
+    background: #101827 !important;
+    color: #edf4fc !important;
+}
+
+html[data-theme="dark"] main {
+    background: transparent !important;
+    color: #edf4fc !important;
+}
+
+html[data-theme="dark"] main h1,
+html[data-theme="dark"] main h2,
+html[data-theme="dark"] main h3,
+html[data-theme="dark"] main h4,
+html[data-theme="dark"] main h5,
+html[data-theme="dark"] main h6,
+html[data-theme="dark"] main p,
+html[data-theme="dark"] main label,
+html[data-theme="dark"] main li,
+html[data-theme="dark"] main .text-dark,
+html[data-theme="dark"] main .text-secondary,
+html[data-theme="dark"] main .text-muted {
+    color: #e6eef9 !important;
+    -webkit-text-fill-color: #e6eef9 !important;
+}
+
+/* ---------- MOTHER PORTAL ---------- */
+
+html[data-theme="dark"] .mother-panel {
+    background: #1b293b !important;
+    color: #edf4fc !important;
+    border-color: #3b506a !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25) !important;
+}
+
+html[data-theme="dark"] .mother-panel h1,
+html[data-theme="dark"] .mother-panel h2,
+html[data-theme="dark"] .mother-panel h3,
+html[data-theme="dark"] .mother-panel h4,
+html[data-theme="dark"] .mother-panel h5,
+html[data-theme="dark"] .mother-panel h6,
+html[data-theme="dark"] .mother-panel p,
+html[data-theme="dark"] .mother-panel li,
+html[data-theme="dark"] .mother-panel label,
+html[data-theme="dark"] .mother-panel .small,
+html[data-theme="dark"] .mother-panel .text-muted {
+    color: #e6eef9 !important;
+    -webkit-text-fill-color: #e6eef9 !important;
+}
+
+/* Pregnancy milestone cards */
+html[data-theme="dark"] .week-card {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .week-card small {
+    color: #c5d4e6 !important;
+}
+
+html[data-theme="dark"] .week-card.active {
+    background: #3b3158 !important;
+    border-color: #c5a6ff !important;
+}
+
+html[data-theme="dark"] .phase-chip {
+    background: #3b3158 !important;
+    color: #e2d4ff !important;
+    -webkit-text-fill-color: #e2d4ff !important;
+}
+
+/* Mother portal's inline pastel panels */
+html[data-theme="dark"] .mother-panel [style*="background:#fbf6ff"],
+html[data-theme="dark"] .mother-panel [style*="background: #fbf6ff"],
+html[data-theme="dark"] .mother-panel [style*="background:#fff6f2"],
+html[data-theme="dark"] .mother-panel [style*="background: #fff6f2"] {
+    background: #26364b !important;
+    color: #edf4fc !important;
+}
+
+/* Click-to-expand vaccine cards */
+html[data-theme="dark"] .mother-panel details {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .mother-panel details summary {
+    color: #edf4fc !important;
+}
+
+html[data-theme="dark"] .mother-panel details h6 {
+    color: #a9d4ff !important;
+}
+
+/* ---------- COST COMPARISON & ESTIMATOR ---------- */
+
+html[data-theme="dark"] .cost-card-govt,
+html[data-theme="dark"] .cost-card-private,
+html[data-theme="dark"] .cost-savings-panel,
+html[data-theme="dark"] .kb-card,
+html[data-theme="dark"] .glass-card {
+    background: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border-color: #3b506a !important;
+}
+
+html[data-theme="dark"] .cost-card-govt *,
+html[data-theme="dark"] .cost-card-private *,
+html[data-theme="dark"] .cost-savings-panel *,
+html[data-theme="dark"] .kb-card *,
+html[data-theme="dark"] .glass-card * {
+    border-color: #3b506a;
+}
+
+html[data-theme="dark"] .cost-card-govt .text-muted,
+html[data-theme="dark"] .cost-card-private .text-muted,
+html[data-theme="dark"] .cost-savings-panel p {
+    color: #d1deed !important;
+    -webkit-text-fill-color: #d1deed !important;
+}
+
+/* Comparison table and header */
+html[data-theme="dark"] .table,
+html[data-theme="dark"] .table > :not(caption) > * > * {
+    background-color: #1b293b !important;
+    color: #e6eef9 !important;
+    border-color: #3b506a !important;
+}
+
+html[data-theme="dark"] .table thead,
+html[data-theme="dark"] .table thead th,
+html[data-theme="dark"] .table-light,
+html[data-theme="dark"] .table-light th {
+    background: #293c53 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .table tbody tr:hover > * {
+    background: #293c53 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .cost-compare-row strong,
+html[data-theme="dark"] .cost-compare-row td {
+    color: #e6eef9;
+}
+
+html[data-theme="dark"] .cost-compare-row .text-primary,
+html[data-theme="dark"] .cost-compare-row .text-success,
+html[data-theme="dark"] .cost-compare-row .text-danger {
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* ---------- FOOTER ---------- */
+
+html[data-theme="dark"] footer {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    background: #080f1b !important;
+    background-image: none !important;
+    color: #e6eef9 !important;
+    border-top: 2px solid #3b506a !important;
+}
+
+html[data-theme="dark"] footer h5,
+html[data-theme="dark"] footer h6,
+html[data-theme="dark"] footer p,
+html[data-theme="dark"] footer li,
+html[data-theme="dark"] footer .text-muted,
+html[data-theme="dark"] footer .text-secondary,
+html[data-theme="dark"] footer .text-white {
+    color: #e6eef9 !important;
+    -webkit-text-fill-color: #e6eef9 !important;
+}
+
+html[data-theme="dark"] footer a {
+    color: #a9d4ff !important;
+}
+
+html[data-theme="dark"] footer a:hover {
+    color: #ffffff !important;
+}
+
+/* ---------- FORMS AND SELECTS ---------- */
+
+html[data-theme="dark"] main .form-control,
+html[data-theme="dark"] main .form-select {
+    background-color: #101827 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] main .form-control::placeholder {
+    color: #aebed1 !important;
+    opacity: 1;
+}
+
+/* Preserve readable coloured badges and button labels */
+html[data-theme="dark"] .badge {
+    -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-success,
+html[data-theme="dark"] .btn-danger,
+html[data-theme="dark"] .btn-warning {
+    -webkit-text-fill-color: initial;
+}
+
+
+/* =========================================
+   TARGETED DARK MODE FIXES - KIDBLOOM
+   ========================================= */
+
+/* Growth tracker cards and measurements */
+html[data-theme="dark"] .kb-card,
+html[data-theme="dark"] .metric-card {
+    background: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border: 1px solid #40536b !important;
+}
+
+html[data-theme="dark"] .metric-card span,
+html[data-theme="dark"] .metric-card strong,
+html[data-theme="dark"] .kb-card h5,
+html[data-theme="dark"] .kb-card h4,
+html[data-theme="dark"] .kb-card p,
+html[data-theme="dark"] .kb-card .empty-state {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc !important;
+}
+
+/* Doctor recommendations shown to parents */
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .diet-card,
+html[data-theme="dark"] .medical-card {
+    background: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border: 1px solid #40536b !important;
+}
+
+html[data-theme="dark"] .recommendation-card b,
+html[data-theme="dark"] .recommendation-card strong,
+html[data-theme="dark"] .recommendation-card div,
+html[data-theme="dark"] .recommendation-card .small,
+html[data-theme="dark"] .recommendation-card .text-muted {
+    color: #dce8f6 !important;
+    -webkit-text-fill-color: #dce8f6 !important;
+}
+
+html[data-theme="dark"] .recommendation-card .badge {
+    -webkit-text-fill-color: initial !important;
+}
+
+/* Mother portal panels */
+html[data-theme="dark"] .mother-panel {
+    background: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .mother-panel h1,
+html[data-theme="dark"] .mother-panel h2,
+html[data-theme="dark"] .mother-panel h3,
+html[data-theme="dark"] .mother-panel h4,
+html[data-theme="dark"] .mother-panel h5,
+html[data-theme="dark"] .mother-panel h6,
+html[data-theme="dark"] .mother-panel p,
+html[data-theme="dark"] .mother-panel li,
+html[data-theme="dark"] .mother-panel b,
+html[data-theme="dark"] .mother-panel label,
+html[data-theme="dark"] .mother-panel .small,
+html[data-theme="dark"] .mother-panel .text-muted {
+    color: #e3edf8 !important;
+    -webkit-text-fill-color: #e3edf8 !important;
+}
+
+/* Inline pastel panels in Mother Portal */
+html[data-theme="dark"] .mother-panel [style*="background"] {
+    background-color: #243449 !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+}
+
+html[data-theme="dark"] .mother-panel .phase-chip {
+    background: #3b3158 !important;
+    color: #eee2ff !important;
+    -webkit-text-fill-color: #eee2ff !important;
+}
+
+/* Pregnancy milestone buttons */
+html[data-theme="dark"] .week-card {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .week-card small {
+    color: #c9d8e9 !important;
+}
+
+html[data-theme="dark"] .week-card.active {
+    background: #3b3158 !important;
+    color: #ffffff !important;
+    border-color: #c5a6ff !important;
+}
+
+/* Vaccine details that expand when clicked */
+html[data-theme="dark"] .mother-panel details {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .mother-panel details summary,
+html[data-theme="dark"] .mother-panel details p,
+html[data-theme="dark"] .mother-panel details h6 {
+    color: #edf4fc !important;
+    -webkit-text-fill-color: #edf4fc !important;
+}
+
+/* Growth history tables */
+html[data-theme="dark"] .kb-card .table > :not(caption) > * > * {
+    background-color: #1b293b !important;
+    color: #e3edf8 !important;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .kb-card .table thead th {
+    background: #293c53 !important;
+    color: #ffffff !important;
+}
+
+/* Chart containers */
+html[data-theme="dark"] .chart-wrap {
+    background: #1b293b !important;
+    border-radius: 12px;
+}
+
+html[data-theme="dark"] .kb-hero {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .kb-hero h1,
+html[data-theme="dark"] .kb-hero h2,
+html[data-theme="dark"] .kb-hero p {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Keep icons visible */
+html[data-theme="dark"] .mother-panel i,
+html[data-theme="dark"] .kb-card i {
+    opacity: 1 !important;
+}
+
+
+/* ============================================
+   DOCTOR PORTAL - DARK MODE VISIBILITY FIX
+   ============================================ */
+
+/* Main doctor portal background */
+html[data-theme="dark"] body:has(.doctor-dashboard),
+html[data-theme="dark"] body:has(.doctor-sidebar) {
+    background: #101827 !important;
+    color: #edf4fc !important;
+}
+
+/* Doctor dashboard panels and cards */
+html[data-theme="dark"] .doctor-dashboard,
+html[data-theme="dark"] .doctor-dashboard main,
+html[data-theme="dark"] .doctor-sidebar,
+html[data-theme="dark"] .doctor-content,
+html[data-theme="dark"] .doctor-stat-card,
+html[data-theme="dark"] .doctor-card,
+html[data-theme="dark"] .doctor-panel,
+html[data-theme="dark"] .doctor-section,
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .reschedule-card {
+    background-color: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border-color: #40536b !important;
+}
+
+/* All doctor portal headings and text */
+html[data-theme="dark"] .doctor-dashboard h1,
+html[data-theme="dark"] .doctor-dashboard h2,
+html[data-theme="dark"] .doctor-dashboard h3,
+html[data-theme="dark"] .doctor-dashboard h4,
+html[data-theme="dark"] .doctor-dashboard h5,
+html[data-theme="dark"] .doctor-dashboard h6,
+html[data-theme="dark"] .doctor-dashboard p,
+html[data-theme="dark"] .doctor-dashboard span,
+html[data-theme="dark"] .doctor-dashboard label,
+html[data-theme="dark"] .doctor-dashboard li,
+html[data-theme="dark"] .doctor-dashboard .text-dark,
+html[data-theme="dark"] .doctor-dashboard .text-muted,
+html[data-theme="dark"] .doctor-content h1,
+html[data-theme="dark"] .doctor-content h2,
+html[data-theme="dark"] .doctor-content h3,
+html[data-theme="dark"] .doctor-content h4,
+html[data-theme="dark"] .doctor-content h5,
+html[data-theme="dark"] .doctor-content h6,
+html[data-theme="dark"] .doctor-content p,
+html[data-theme="dark"] .doctor-content span,
+html[data-theme="dark"] .doctor-content label {
+    color: #e3edf8 !important;
+    -webkit-text-fill-color: #e3edf8 !important;
+}
+
+/* Sidebar links */
+html[data-theme="dark"] .doctor-sidebar a,
+html[data-theme="dark"] .doctor-sidebar .nav-link {
+    color: #dce8f6 !important;
+}
+
+html[data-theme="dark"] .doctor-sidebar a:hover,
+html[data-theme="dark"] .doctor-sidebar .nav-link:hover,
+html[data-theme="dark"] .doctor-sidebar .nav-link.active {
+    background-color: #30445e !important;
+    color: #ffffff !important;
+}
+
+/* Tables in the Doctor Portal */
+html[data-theme="dark"] .doctor-dashboard table,
+html[data-theme="dark"] .doctor-dashboard th,
+html[data-theme="dark"] .doctor-dashboard td,
+html[data-theme="dark"] .doctor-content table,
+html[data-theme="dark"] .doctor-content th,
+html[data-theme="dark"] .doctor-content td {
+    background-color: #1b293b !important;
+    color: #e3edf8 !important;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .doctor-dashboard thead th,
+html[data-theme="dark"] .doctor-content thead th {
+    background-color: #293c53 !important;
+    color: #ffffff !important;
+}
+
+/* Doctor portal form fields */
+html[data-theme="dark"] .doctor-dashboard input,
+html[data-theme="dark"] .doctor-dashboard textarea,
+html[data-theme="dark"] .doctor-dashboard select,
+html[data-theme="dark"] .doctor-content input,
+html[data-theme="dark"] .doctor-content textarea,
+html[data-theme="dark"] .doctor-content select {
+    background-color: #101827 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .doctor-dashboard input::placeholder,
+html[data-theme="dark"] .doctor-content input::placeholder,
+html[data-theme="dark"] .doctor-content textarea::placeholder {
+    color: #aebed1 !important;
+    opacity: 1;
+}
+
+/* Doctor portal buttons and icons */
+html[data-theme="dark"] .doctor-dashboard .btn-outline-primary,
+html[data-theme="dark"] .doctor-content .btn-outline-primary {
+    color: #a9d4ff !important;
+    border-color: #83bdf0 !important;
+}
+
+html[data-theme="dark"] .doctor-dashboard .btn-outline-primary:hover,
+html[data-theme="dark"] .doctor-content .btn-outline-primary:hover {
+    background-color: #a9d4ff !important;
+    color: #101827 !important;
+}
+
+/* Keep status badges distinguishable */
+html[data-theme="dark"] .doctor-dashboard .badge,
+html[data-theme="dark"] .doctor-content .badge {
+    -webkit-text-fill-color: initial;
+}
+
+/* Doctor portal footer */
+html[data-theme="dark"] .doctor-dashboard footer,
+html[data-theme="dark"] .doctor-content footer {
+    background-color: #080f1b !important;
+    color: #e3edf8 !important;
+}
+
+/* =========================================
+   KIDBLOOM: REMAINING DARK MODE FIXES
+   ========================================= */
+
+/* Shared cards and panels */
+html[data-theme="dark"] .kb-card,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .diet-card,
+html[data-theme="dark"] .medical-card,
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .mother-panel {
+    background: #1b293b !important;
+    background-image: none !important;
+    color: #edf4fc !important;
+    border-color: #40536b !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22) !important;
+}
+
+/* Parent dashboard: vaccine and summary cards */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .card-body,
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer {
+    color: #edf4fc;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .card {
+    background-color: #1b293b !important;
+}
+
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer {
+    background-color: #243449 !important;
+}
+
+/* Doctor recommendations */
+html[data-theme="dark"] .recommendation-card *,
+html[data-theme="dark"] .diet-card *,
+html[data-theme="dark"] .medical-card * {
+    color: #e6eef9;
+}
+
+html[data-theme="dark"] .recommendation-card .badge,
+html[data-theme="dark"] .diet-card .badge,
+html[data-theme="dark"] .medical-card .badge {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .recommendation-card b,
+html[data-theme="dark"] .recommendation-card strong,
+html[data-theme="dark"] .recommendation-card h5,
+html[data-theme="dark"] .recommendation-card h6 {
+    color: #ffffff !important;
+}
+
+/* Mother portal */
+html[data-theme="dark"] .mother-hero {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .mother-panel h1,
+html[data-theme="dark"] .mother-panel h2,
+html[data-theme="dark"] .mother-panel h3,
+html[data-theme="dark"] .mother-panel h4,
+html[data-theme="dark"] .mother-panel h5,
+html[data-theme="dark"] .mother-panel h6,
+html[data-theme="dark"] .mother-panel p,
+html[data-theme="dark"] .mother-panel span,
+html[data-theme="dark"] .mother-panel label,
+html[data-theme="dark"] .mother-panel li,
+html[data-theme="dark"] .mother-panel .small,
+html[data-theme="dark"] .mother-panel .text-muted {
+    color: #e6eef9 !important;
+    -webkit-text-fill-color: #e6eef9 !important;
+}
+
+html[data-theme="dark"] .week-card {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] .week-card small {
+    color: #bdcce0 !important;
+}
+
+html[data-theme="dark"] .week-card.active {
+    background: #3b3158 !important;
+    border-color: #c5a6ff !important;
+}
+
+/* Vaccination schedule cards */
+html[data-theme="dark"] .glass-card.bg-white,
+html[data-theme="dark"] .glass-card.bg-light,
+html[data-theme="dark"] .glass-card .bg-light,
+html[data-theme="dark"] .glass-card .bg-white,
+html[data-theme="dark"] .glass-card .alert-light {
+    background: #243449 !important;
+    background-color: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .badge-status-completed {
+    background: #246b52 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .badge-status-upcoming {
+    background: #285b86 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .badge-status-missed {
+    background: #8b3445 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .badge-status-pending {
+    background: #755a20 !important;
+    color: #ffffff !important;
+}
+
+/* Growth tracker metric cards */
+html[data-theme="dark"] .metric-card {
+    background: #1b293b !important;
+}
+
+html[data-theme="dark"] .metric-card span,
+html[data-theme="dark"] .metric-card strong {
+    color: #edf4fc !important;
+}
+
+/* Growth chart containers */
+html[data-theme="dark"] .chart-wrap {
+    background: #1b293b !important;
+    border-radius: 12px;
+}
+
+html[data-theme="dark"] .empty-state {
+    background: #243449 !important;
+    color: #d6e2f0 !important;
+    border-color: #506680 !important;
+}
+
+/* Forms and inputs on these pages */
+html[data-theme="dark"] main .form-control,
+html[data-theme="dark"] main .form-select {
+    background-color: #101827 !important;
+    color: #edf4fc !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] main .form-control::placeholder {
+    color: #bdcce0 !important;
+    opacity: 1;
+}
+
+/* Bootstrap light alerts and text utilities */
+html[data-theme="dark"] .alert-light,
+html[data-theme="dark"] .bg-light.text-dark,
+html[data-theme="dark"] .bg-white.text-dark,
+html[data-theme="dark"] .btn-white {
+    background: #243449 !important;
+    color: #edf4fc !important;
+    border-color: #40536b !important;
+}
+
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-body,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary {
+    color: #cbd8e8 !important;
+    -webkit-text-fill-color: #cbd8e8 !important;
+}
+
+
+/* ==================================================
+   KIDBLOOM FINAL DARK MODE TEXT VISIBILITY PATCH
+   Add this AFTER every existing rule in style.css
+   ================================================== */
+
+/* 1. Doctor dashboard statistic cards */
+html[data-theme="dark"] .doctor-stat-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .doctor-dashboard-stats .doctor-stat-card {
+    background: #1B293B !important;
+    background-image: none !important;
+    color: #F1F5F9 !important;
+    -webkit-text-fill-color: #F1F5F9 !important;
+    border-color: #40536B !important;
+}
+
+/* Override the dark navy colors applied to statistic labels and numbers */
+html[data-theme="dark"] .doctor-stat-card *,
+html[data-theme="dark"] .stat-card *,
+html[data-theme="dark"] .doctor-dashboard-stats .doctor-stat-card * {
+    color: #F1F5F9 !important;
+    -webkit-text-fill-color: #F1F5F9 !important;
+}
+
+/* Keep statistic icons visible */
+html[data-theme="dark"] .doctor-stat-card i,
+html[data-theme="dark"] .stat-card i,
+html[data-theme="dark"] .doctor-dashboard-stats .doctor-stat-card i {
+    color: #93C5FD !important;
+    -webkit-text-fill-color: #93C5FD !important;
+    opacity: 1 !important;
+}
+
+/* 2. All dashboard card headings and descriptions */
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .kb-card,
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .mother-panel,
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .diet-card,
+html[data-theme="dark"] .medical-card {
+    background-color: #1B293B !important;
+    background-image: none !important;
+    color: #F1F5F9 !important;
+    border-color: #40536B !important;
+}
+
+/* Text inside cards */
+html[data-theme="dark"] .metric-card *,
+html[data-theme="dark"] .kb-card *,
+html[data-theme="dark"] .glass-card *,
+html[data-theme="dark"] .mother-panel *,
+html[data-theme="dark"] .recommendation-card *,
+html[data-theme="dark"] .diet-card *,
+html[data-theme="dark"] .medical-card * {
+    -webkit-text-fill-color: currentColor;
+}
+
+/* Specific elements whose colors were explicitly set elsewhere */
+html[data-theme="dark"] .metric-card span,
+html[data-theme="dark"] .metric-card strong,
+html[data-theme="dark"] .kb-card h1,
+html[data-theme="dark"] .kb-card h2,
+html[data-theme="dark"] .kb-card h3,
+html[data-theme="dark"] .kb-card h4,
+html[data-theme="dark"] .kb-card h5,
+html[data-theme="dark"] .kb-card h6,
+html[data-theme="dark"] .kb-card p,
+html[data-theme="dark"] .kb-card label,
+html[data-theme="dark"] .glass-card h1,
+html[data-theme="dark"] .glass-card h2,
+html[data-theme="dark"] .glass-card h3,
+html[data-theme="dark"] .glass-card h4,
+html[data-theme="dark"] .glass-card h5,
+html[data-theme="dark"] .glass-card h6,
+html[data-theme="dark"] .glass-card p,
+html[data-theme="dark"] .glass-card span,
+html[data-theme="dark"] .glass-card small,
+html[data-theme="dark"] .mother-panel h1,
+html[data-theme="dark"] .mother-panel h2,
+html[data-theme="dark"] .mother-panel h3,
+html[data-theme="dark"] .mother-panel h4,
+html[data-theme="dark"] .mother-panel h5,
+html[data-theme="dark"] .mother-panel h6,
+html[data-theme="dark"] .mother-panel p,
+html[data-theme="dark"] .mother-panel span,
+html[data-theme="dark"] .mother-panel label,
+html[data-theme="dark"] .mother-panel small {
+    color: #F1F5F9 !important;
+    -webkit-text-fill-color: #F1F5F9 !important;
+}
+
+/* 3. Override Bootstrap text utility classes */
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-body,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary,
+html[data-theme="dark"] .text-body-secondary,
+html[data-theme="dark"] .form-text {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+}
+
+/* 4. Parent and mother portal tables */
+html[data-theme="dark"] .table > :not(caption) > * > *,
+html[data-theme="dark"] table td,
+html[data-theme="dark"] table th {
+    background-color: #1B293B !important;
+    color: #E2E8F0 !important;
+    -webkit-text-fill-color: #E2E8F0 !important;
+    border-color: #40536B !important;
+}
+
+html[data-theme="dark"] .table thead th {
+    background-color: #293C53 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* 5. Inputs and placeholders */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select {
+    background-color: #101827 !important;
+    color: #F1F5F9 !important;
+    -webkit-text-fill-color: #F1F5F9 !important;
+    border-color: #506680 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #AFC0D4 !important;
+    -webkit-text-fill-color: #AFC0D4 !important;
+    opacity: 1 !important;
+}
+
+/* 6. Keep button and status badge text readable */
+html[data-theme="dark"] .badge-status-completed,
+html[data-theme="dark"] .badge-status-upcoming,
+html[data-theme="dark"] .badge-status-missed,
+html[data-theme="dark"] .badge-status-pending {
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .badge-status-completed,
+html[data-theme="dark"] .badge-status-upcoming,
+html[data-theme="dark"] .badge-status-missed,
+html[data-theme="dark"] .badge-status-pending {
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .btn-kidbloom,
+html[data-theme="dark"] .btn-doctor-action {
+    -webkit-text-fill-color: #17324D !important;
+}
+
+/* 7. Preserve the doctor welcome banner */
+html[data-theme="dark"] .kb-hero h1,
+html[data-theme="dark"] .kb-hero h2,
+html[data-theme="dark"] .kb-hero h3,
+html[data-theme="dark"] .kb-hero p,
+html[data-theme="dark"] .kb-hero span {
+    color: #17324D !important;
+    -webkit-text-fill-color: #17324D !important;
+}
+
+/* 8. Preserve the red Missed status */
+html[data-theme="dark"] .badge-status-missed,
+html[data-theme="dark"] .badge-status.missed {
+    background: #DC3545 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* ==========================================
+   VACCINATION CARD / REPORT VISIBILITY FIX
+   ========================================== */
+
+html[data-theme="dark"] .qr-printable-card,
+html[data-theme="dark"] .vaccination-card,
+html[data-theme="dark"] .vaccination-report,
+html[data-theme="dark"] #vaccinationCard,
+html[data-theme="dark"] #vaccinationReport,
+html[data-theme="dark"] .vaccination-card-report {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    color: #17324D !important;
+    -webkit-text-fill-color: #17324D !important;
+    border-color: #ADE1FB !important;
+}
+
+/* All text inside the vaccination report */
+html[data-theme="dark"] .qr-printable-card *,
+html[data-theme="dark"] .vaccination-card *,
+html[data-theme="dark"] .vaccination-report *,
+html[data-theme="dark"] #vaccinationCard *,
+html[data-theme="dark"] #vaccinationReport *,
+html[data-theme="dark"] .vaccination-card-report * {
+    color: #17324D !important;
+    -webkit-text-fill-color: #17324D !important;
+    text-shadow: none !important;
+}
+
+/* Report headings */
+html[data-theme="dark"] .qr-printable-card h1,
+html[data-theme="dark"] .qr-printable-card h2,
+html[data-theme="dark"] .qr-printable-card h3,
+html[data-theme="dark"] .qr-printable-card h4,
+html[data-theme="dark"] .qr-printable-card h5,
+html[data-theme="dark"] .vaccination-report h1,
+html[data-theme="dark"] .vaccination-report h2,
+html[data-theme="dark"] .vaccination-report h3 {
+    color: #102A43 !important;
+    -webkit-text-fill-color: #102A43 !important;
+}
+
+/* Tables within the report */
+html[data-theme="dark"] .qr-printable-card table,
+html[data-theme="dark"] .qr-printable-card th,
+html[data-theme="dark"] .qr-printable-card td,
+html[data-theme="dark"] .vaccination-report table,
+html[data-theme="dark"] .vaccination-report th,
+html[data-theme="dark"] .vaccination-report td {
+    background-color: #FFFFFF !important;
+    color: #17324D !important;
+    -webkit-text-fill-color: #17324D !important;
+    border-color: #D5E4EE !important;
+}
+
+/* Preserve QR code visibility */
+html[data-theme="dark"] .qr-printable-card img,
+html[data-theme="dark"] .vaccination-report img,
+html[data-theme="dark"] #vaccinationCard img,
+html[data-theme="dark"] #vaccinationReport img {
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+}
+
+/* Keep buttons outside the printable report unaffected */
+html[data-theme="dark"] .qr-printable-card .btn,
+html[data-theme="dark"] .vaccination-report .btn {
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* ==========================================
+   FIX: VACCINATION CARD — CHILD NAME VISIBILITY
+   ========================================== */
+
+html[data-theme="dark"] .qr-printable-card,
+html[data-theme="dark"] .qr-printable-card * {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] .qr-printable-card {
+    background: #1b293b !important;
+    background-color: #1b293b !important;
+    color: #f1f6fc !important;
+    border-color: #ADE1FB !important;
+}
+
+/* Child's name and report headings */
+html[data-theme="dark"] .qr-printable-card h1,
+html[data-theme="dark"] .qr-printable-card h2,
+html[data-theme="dark"] .qr-printable-card h3,
+html[data-theme="dark"] .qr-printable-card h4,
+html[data-theme="dark"] .qr-printable-card h5,
+html[data-theme="dark"] .qr-printable-card h6,
+html[data-theme="dark"] .qr-printable-card p,
+html[data-theme="dark"] .qr-printable-card span,
+html[data-theme="dark"] .qr-printable-card strong,
+html[data-theme="dark"] .qr-printable-card b,
+html[data-theme="dark"] .qr-printable-card label,
+html[data-theme="dark"] .qr-printable-card td,
+html[data-theme="dark"] .qr-printable-card th,
+html[data-theme="dark"] .qr-printable-card div {
+    color: #f1f6fc !important;
+    -webkit-text-fill-color: #f1f6fc !important;
+    text-shadow: none !important;
+}
+
+/* Preserve readable labels and values */
+html[data-theme="dark"] .qr-printable-card .text-muted,
+html[data-theme="dark"] .qr-printable-card small {
+    color: #cbd8e8 !important;
+    -webkit-text-fill-color: #cbd8e8 !important;
+}
+
+/* ==========================================
+   FIX: MOTHER PORTAL VACCINATION SCHEDULE NOTE
+   ========================================== */
+
+html[data-theme="dark"] .mother-panel .alert,
+html[data-theme="dark"] .mother-panel .alert-light,
+html[data-theme="dark"] .mother-panel .vaccine-note,
+html[data-theme="dark"] .mother-panel .schedule-note,
+html[data-theme="dark"] .mother-panel .vaccination-note,
+html[data-theme="dark"] .mother-panel .note,
+html[data-theme="dark"] .mother-panel [class*="note"],
+html[data-theme="dark"] .mother-panel [class*="schedule"] {
+    background: #243449 !important;
+    background-color: #243449 !important;
+    color: #f1f6fc !important;
+    border-color: #506680 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Ensure the text inside the note is visible */
+html[data-theme="dark"] .mother-panel .alert *,
+html[data-theme="dark"] .mother-panel .vaccine-note *,
+html[data-theme="dark"] .mother-panel .schedule-note *,
+html[data-theme="dark"] .mother-panel .vaccination-note *,
+html[data-theme="dark"] .mother-panel .note *,
+html[data-theme="dark"] .mother-panel [class*="note"] *,
+html[data-theme="dark"] .mother-panel [class*="schedule"] * {
+    color: #f1f6fc !important;
+    -webkit-text-fill-color: #f1f6fc !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Keep links and highlighted information readable */
+html[data-theme="dark"] .mother-panel [class*="note"] a,
+html[data-theme="dark"] .mother-panel [class*="schedule"] a {
+    color: #9dccff !important;
+    -webkit-text-fill-color: #9dccff !important;
+}
+
+/* ==========================================
+   HEALTHCARE SAAS REFINEMENT & ACCESSIBILITY
+   ========================================== */
+.glass-card:hover {
+  transform: translateY(-3px);
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+.nav-link:hover, .nav-link.active {
+  transform: translateY(-1px);
+}
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+a:focus-visible {
+  outline: 2px solid #0b5ed7;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

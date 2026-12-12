@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Digital QR Vaccination Card — {{ child.name }} — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <h2 class="fw-bold text-dark mb-1"><i class="fas fa-qrcode text-primary me-2"></i> Digital QR Vaccination Card</h2>
+        <p class="text-muted small mb-0">
+            Privacy-preserving immunization card for {{ child.name }}. Scanning the QR resolves only a secure verification token—no personal or medical data is embedded in the QR itself.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="qr-printable-card shadow-lg mb-4" data-aos="zoom-in">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="text-start">
+                        <h4 class="brand-logo mb-0" style="font-size: 1.3rem;"><i class="fas fa-child-reaching text-primary"></i> KidBloom Card</h4>
+                        <small class="text-muted">Universal Health ID: <b>KB-{{ "%05d"|format(child.id) }}</b></small>
+                    </div>
+                    <span class="badge bg-success rounded-pill px-3 py-2"><i class="fas fa-shield-check me-1"></i> Tokenized QR</span>
+                </div>
+
+                <hr class="my-2">
+
+                <div class="row align-items-center my-3 text-start">
+                    <div class="col-sm-7">
+                        <h4 class="fw-bold text-dark mb-1">{{ child.name }}</h4>
+                        <div class="small"><b>DOB:</b> {{ child.dob.strftime('%d-%b-%Y') }} ({{ child.gender }})</div>
+                        <div class="small"><b>Blood Group:</b> {{ child.blood_group }}</div>
+                        <div class="small"><b>Parent:</b> {{ child.parent.name }} ({{ child.parent.phone }})</div>
+                        <div class="small text-truncate"><b>Location:</b> {{ child.parent.village }}, {{ child.parent.district }}</div>
+                    </div>
+                    <div class="col-sm-5 text-center mt-3 mt-sm-0">
+                        {% if child.qr_card %}
+                            <img src="{{ url_for('static', filename=child.qr_card.qr_code_path) }}" alt="Secure Verification QR Code" class="img-fluid rounded border p-1 shadow-sm" style="max-width: 140px;">
+                            <div class="small text-muted mt-1">Scan to verify status</div>
+                        {% else %}
+                            <i class="fas fa-qrcode display-1 text-primary"></i>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 small text-muted text-start border mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-check-circle text-success me-1"></i> Completed Doses: <b>{{ completed_records|length }}</b></span>
+                        <span><i class="fas fa-clock text-warning me-1"></i> Pending / Missed: <b>{{ pending_records|length }}</b></span>
+                    </div>
+                    {% if verify_url %}
+                    <div class="mt-2 text-truncate">
+                        <i class="fas fa-link text-primary me-1"></i> <b>Verification URL:</b>
+                        <a href="{{ verify_url }}" target="_blank" class="text-decoration-none">{{ verify_url }}</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-primary flex-fill rounded-pill btn-sm fw-bold" onclick="window.print()">
+                        <i class="fas fa-print me-1"></i> Print Card
+                    </button>
+                    <a href="{{ url_for('parent.download_pdf', child_id=child.id) }}" class="btn btn-danger flex-fill rounded-pill btn-sm fw-bold">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </a>
+                    {% if verify_url %}
+                    <a href="{{ verify_url }}" target="_blank" class="btn btn-outline-success flex-fill rounded-pill btn-sm fw-bold">
+                        <i class="fas fa-external-link-alt me-1"></i> Open Verification
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('parent.regenerate_qr_card', child_id=child.id) }}" onsubmit="return confirm('Rotate QR verification token? Any previously printed QR code will stop working.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    <i class="fas fa-sync-alt me-1"></i> Rotate / Revoke Lost QR Token
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

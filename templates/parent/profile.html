@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Parent Profile – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="kb-card p-4 p-md-5 shadow-lg bg-white border-0">
+        <div class="text-center mb-4">
+          <div class="kb-brand-icon mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.4rem;">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <h3 class="fw-bold mb-0 text-dark">My Parent Profile</h3>
+          <p class="text-muted small">Update your contact information and residential address</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('parent.profile') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control py-2" value="{{ parent.full_name }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Registered 10-Digit Mobile Number</label>
+            <input type="text" class="form-control py-2 bg-light" value="{{ parent.phone_number }}" disabled>
+            <div class="form-text small">Mobile number is fixed for SMS notifications and authentication.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Gender</label>
+            <select name="gender" class="form-select py-2">
+              <option value="Male" {{ 'selected' if parent.gender == 'Male' else '' }}>Male</option>
+              <option value="Female" {{ 'selected' if parent.gender == 'Female' else '' }}>Female</option>
+              <option value="Other" {{ 'selected' if parent.gender == 'Other' else '' }}>Other</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Village / Town / Block</label>
+            <input type="text" name="village" class="form-control py-2" value="{{ parent.village or '' }}" placeholder="e.g. Ramnagar Village">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Full Residential Address</label>
+            <textarea name="address" class="form-control" rows="3" required>{{ parent.address }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-kb-primary btn-lg w-100 shadow">
+            <i class="fa-solid fa-floppy-disk me-2"></i> Update Profile Details
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

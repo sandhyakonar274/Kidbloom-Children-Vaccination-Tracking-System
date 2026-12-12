@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Vaccination Appointment — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Stock-Verified Scheduling</span>
+            <h2 class="fw-bold mt-2 mb-1">Book Vaccination Appointment</h2>
+            <p class="mb-0 small">Select your child, due vaccine, and a verified hospital with confirmed vaccine stock.</p>
+        </div>
+        <a href="{{ url_for('parent.appointments') }}" class="btn btn-light rounded-pill btn-sm fw-bold">My Appointments</a>
+    </div>
+
+    {% if not children %}
+        <div class="kb-card p-5 text-center">
+            <h4 class="fw-bold">Add a Child Profile First</h4>
+            <p class="text-muted">Register your child so we can show eligible upcoming and missed vaccinations.</p>
+            <a href="{{ url_for('parent.add_child') }}" class="btn btn-kidbloom rounded-pill">Add Child</a>
+        </div>
+    {% else %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kb-card p-4">
+                <h5 class="fw-bold mb-3">Appointment Request Form</h5>
+                <form method="GET" action="{{ url_for('parent.book_appointment') }}" class="mb-3">
+                    <label class="form-label small fw-bold">1. Select Child</label>
+                    <select name="child_id" class="form-select" onchange="this.form.submit()">
+                        {% for c in children %}
+                            <option value="{{ c.id }}" {% if selected_child_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.age_display }})</option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <form method="POST" action="{{ url_for('parent.book_appointment') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="child_id" value="{{ selected_child_id }}">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">2. Select Due / Missed Vaccine</label>
+                        <select name="record_id" class="form-select" required>
+                            {% for r in eligible_records %}
+                                <option value="{{ r.id }}" {% if selected_record_id == r.id %}selected{% endif %}>
+                                    {{ r.vaccine.name }} ({{ r.vaccine.dose }}) — Due {{ r.due_date.strftime('%d %b %Y') }} [{{ r.status }}]
+                                </option>
+                            {% else %}
+                                <option value="">No upcoming or missed vaccines due</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">3. Select Verified Hospital</label>
+                        <select name="hospital_id" class="form-select" required>
+                            <option value="">Choose verified hospital...</option>
+                            {% for card in hospital_stock_cards %}
+                                <option value="{{ card.hospital.id }}">{{ card.hospital.name }} ({{ card.hospital.hospital_type }} · {{ card.hospital.city or card.hospital.village }})</option>
+                            {% endfor %}
+                        </select>
+                        {% if not hospital_stock_cards %}
+                            <div class="small text-warning mt-1">No verified hospitals are currently listed. Check back after admin verification.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">4. Preferred Date</label>
+                            <input type="date" name="appointment_date" min="{{ today }}" value="{{ today }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">5. Time Slot</label>
+                            <select name="time_slot" class="form-select" required>
+                                <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                                <option value="Afternoon (1:00 PM - 4:00 PM)">Afternoon (1:00 PM - 4:00 PM)</option>
+                                <option value="Evening (4:00 PM - 6:00 PM)">Evening (4:00 PM - 6:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Notes for Hospital / Doctor (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Any clinical notes or questions"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-kidbloom rounded-pill w-100 py-2 fw-bold" {% if not eligible_records or not hospital_stock_cards %}disabled{% endif %}>
+                        <i class="fas fa-calendar-check me-2"></i> Submit Appointment Request
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fas fa-boxes text-success me-2"></i>Verified Hospital Stock</h5>
+                {% for card in hospital_stock_cards %}
+                    <div class="p-3 rounded-4 bg-light border mb-3 small">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <b>{{ card.hospital.name }}</b>
+                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Verified</span>
+                        </div>
+                        <div class="text-muted mb-2">{{ card.hospital.city or card.hospital.village }} · {{ card.hospital.timings }}</div>
+                        {% if card.availability %}
+                            {% for vid, info in card.availability.items() %}
+                                <div class="d-flex justify-content-between py-1 border-top">
+                                    <span>{{ info.vaccine.name }}</span>
+                                    {% if info.verified_available > 0 %}
+                                        <span class="text-success fw-bold">{{ info.verified_available }} doses</span>
+                                    {% else %}
+                                        <span class="text-warning fw-bold">{{ info.status_label }}</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">Availability not confirmed</span>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">No verified hospitals with stock yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

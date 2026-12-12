@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Child Profile — KidBloom (Nerul, Navi Mumbai){% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7" data-aos="fade-up">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-blue text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-baby fs-2" style="color:#102A43 !important;-webkit-text-fill-color:#102A43 !important;opacity:1 !important"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Register Child Profile</h2>
+                    <p class="text-muted small">Enter birth details in Nerul (400706) to auto-generate UIP immunization schedule.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('parent.add_child') }}" enctype="multipart/form-data" id="addChildForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-user me-1"></i> Child Name</label>
+                            <input type="text" name="name" class="form-control form-control-modern" placeholder="e.g. Aarav Patil" required value="{{ form_data.name if form_data else '' }}">
+                        </div>
+
+                        <!-- Date of Birth with Strict Max = Today's Date -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-calendar me-1"></i> Date of Birth (DOB)</label>
+                            <input type="date" id="dobInput" name="dob" class="form-control form-control-modern" max="{{ today_date }}" required value="{{ form_data.dob if form_data else '' }}" onchange="calculateAgePreview()">
+                            <div id="dobAgePreview" class="mt-2 small fw-bold text-primary"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-venus-mars me-1"></i> Gender</label>
+                            <select name="gender" class="form-select form-control-modern" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-tint me-1"></i> Blood Group</label>
+                            <select name="blood_group" class="form-select form-control-modern" required>
+                                <option value="O+">O+</option>
+                                <option value="A+">A+</option>
+                                <option value="B+">B+</option>
+                                <option value="AB+">AB+</option>
+                                <option value="O-">O-</option>
+                                <option value="A-">A-</option>
+                                <option value="B-">B-</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-users me-1"></i> Relation</label>
+                            <select name="parent_relation" class="form-select form-control-modern">
+                                <option value="Mother">Mother</option>
+                                <option value="Father">Father</option>
+                                <option value="Guardian">Guardian</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-weight me-1"></i> Birth Weight (kg)</label>
+                            <input type="number" step="0.1" name="birth_weight" class="form-control form-control-modern" placeholder="3.2" required value="{{ form_data.birth_weight if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-ruler-vertical me-1"></i> Birth Height (cm)</label>
+                            <input type="number" step="0.5" name="birth_height" class="form-control form-control-modern" placeholder="50.0" required value="{{ form_data.birth_height if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-hospital me-1"></i> Birth Hospital Name (Nerul, Navi Mumbai)</label>
+                            <input type="text" name="birth_hospital" class="form-control form-control-modern" placeholder="e.g. NMMC Urban Health Post Sector 15 Nerul" required value="{{ form_data.birth_hospital if form_data else 'NMMC Urban Health Post Sector 15 Nerul' }}">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-image me-1"></i> Child Photo (Optional)</label>
+                            <input type="file" name="photo" class="form-control form-control-modern" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-kidbloom w-100 py-3 rounded-pill">
+                            <i class="fas fa-check-circle me-2"></i> Save Profile & Generate Schedule
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function calculateAgePreview() {
+    const dobValue = document.getElementById('dobInput').value;
+    const previewDiv = document.getElementById('dobAgePreview');
+    if (!dobValue) {
+        previewDiv.innerHTML = '';
+        return;
+    }
+
+    const dob = new Date(dobValue);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (dob > today) {
+        previewDiv.className = 'mt-2 small fw-bold text-danger';
+        previewDiv.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> Please enter a valid Date of Birth.';
+        document.getElementById('dobInput').value = '';
+        return;
+    }
+
+    let years = today.getFullYear() - dob.getFullYear();
+    let months = today.getMonth() - dob.getMonth();
+    let days = today.getDate() - dob.getDate();
+
+    if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        days += prevMonthDays;
+    }
+    if (months < 0) {
+        years -= 1;
+        months += 12;
+    }
+
+    let parts = [];
+    if (years > 0) parts.push(years + (years > 1 ? ' Years' : ' Year'));
+    if (months > 0) parts.push(months + (months > 1 ? ' Months' : ' Month'));
+    parts.push(days + (days !== 1 ? ' Days' : ' Day'));
+
+    previewDiv.className = 'mt-2 small fw-bold text-success';
+    previewDiv.innerHTML = '<i class="fas fa-birthday-cake me-1"></i> Calculated Age: <b>' + parts.join(' ') + '</b>';
+}
+</script>
+{% endblock %}

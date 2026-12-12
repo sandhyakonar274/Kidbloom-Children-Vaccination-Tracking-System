@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Appointments — {{ hospital.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Stock-Backed Scheduling</span>
+            <h2 class="fw-bold mt-2 mb-1">Vaccination Appointment Requests</h2>
+            <p class="mb-0 small">Confirming an appointment atomically reserves 1 dose from verified batch stock.</p>
+        </div>
+    </div>
+
+    <div class="kb-card p-4">
+        <div class="table-responsive">
+            <table class="table align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date &amp; Slot</th>
+                        <th>Child &amp; Parent</th>
+                        <th>Vaccine</th>
+                        <th>Stock Status</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    {% set vac_info = availability.get(a.vaccine_id) %}
+                    <tr>
+                        <td><b>{{ a.appointment_date.strftime('%d %b %Y') }}</b><div class="text-muted">{{ a.time_slot }}</div></td>
+                        <td><b>{{ a.child.name }}</b> (KB-{{ '%05d'|format(a.child.id) }})<div class="text-muted">{{ a.parent.name }} · {{ a.parent.phone }}</div></td>
+                        <td>{{ a.vaccine.name }}<div class="text-muted">{{ a.vaccine.dose }}</div></td>
+                        <td>
+                            {% if vac_info and vac_info.verified_available > 0 %}
+                                <span class="badge bg-success-subtle text-success">{{ vac_info.verified_available }} verified doses</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ vac_info.status_label if vac_info else 'Unavailable' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if a.status == 'Confirmed' %}bg-primary{% elif a.status == 'Completed' %}bg-success{% elif a.status == 'Requested' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ a.status }}</span>
+                            {% if a.batch %}<div class="text-muted mt-1">Batch: {{ a.batch.batch_number }}</div>{% endif %}
+                        </td>
+                        <td>
+                            {% if a.status == 'Requested' %}
+                                <form method="POST" action="{{ url_for('hospital.confirm_appointment', appointment_id=a.id) }}" class="d-flex gap-1 mb-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="doctor_id" class="form-select form-select-sm" style="width: 140px;">
+                                        <option value="">Any Hospital Doctor</option>
+                                        {% for d in doctors %}
+                                            <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill">Confirm</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('hospital.reject_appointment', appointment_id=a.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="hospital_remarks" value="Slot or verified stock unavailable.">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Reject</button>
+                                </form>
+                            {% elif a.status == 'Confirmed' %}
+                                <form method="POST" action="{{ url_for('hospital.reject_appointment', appointment_id=a.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="hospital_remarks" value="Cancelled by hospital staff.">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Cancel &amp; Release</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">{{ a.hospital_remarks or 'Closed' }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-state">No appointment requests yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}My Vaccination Appointments — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Appointments &amp; Stock Reservations</span>
+            <h2 class="fw-bold mt-2 mb-1">My Vaccination Appointments</h2>
+            <p class="mb-0 small">Track hospital confirmation, reserved vaccine doses, and completed visits.</p>
+        </div>
+        <a href="{{ url_for('parent.book_appointment') }}" class="btn btn-light rounded-pill btn-sm fw-bold">+ Book New Appointment</a>
+    </div>
+
+    <div class="kb-card p-4">
+        <div class="table-responsive">
+            <table class="table align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date &amp; Slot</th>
+                        <th>Child</th>
+                        <th>Vaccine</th>
+                        <th>Hospital</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td><b>{{ a.appointment_date.strftime('%d %b %Y') }}</b><div class="text-muted">{{ a.time_slot }}</div></td>
+                        <td><b>{{ a.child.name }}</b></td>
+                        <td>{{ a.vaccine.name }}<div class="text-muted">{{ a.vaccine.dose }}</div></td>
+                        <td>{{ a.hospital.name }}<div class="text-muted">{{ a.hospital.city or a.hospital.village }}</div></td>
+                        <td>
+                            <span class="badge {% if a.status == 'Confirmed' %}bg-primary{% elif a.status == 'Completed' %}bg-success{% elif a.status == 'Requested' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ a.status }}</span>
+                            {% if a.hospital_remarks %}<div class="text-muted mt-1">{{ a.hospital_remarks }}</div>{% endif %}
+                        </td>
+                        <td>
+                            {% if a.status in ('Requested', 'Confirmed') %}
+                                <form method="POST" action="{{ url_for('parent.cancel_appointment', appointment_id=a.id) }}" onsubmit="return confirm('Cancel this appointment and release reserved dose?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Cancel</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-state">No appointments booked yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

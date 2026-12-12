@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <h2 class="fw-bold text-dark mb-1"><i class="fas fa-bell text-warning me-2"></i> Notification Center</h2>
+        <p class="text-muted small mb-0">Vaccine reminders, reschedule doctor approvals, and immunization alerts.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+                {% if notifications %}
+                    <div class="list-group list-group-flush">
+                        {% for n in notifications %}
+                        <div class="list-group-item p-3 border-bottom rounded-3 mb-2 {% if not n.is_read %}bg-light{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold text-primary mb-0">
+                                    <i class="fas fa-info-circle me-2"></i> {{ n.title }}
+                                </h6>
+                                <small class="text-muted">{{ n.created_at.strftime('%d-%b-%Y %I:%M %p') }}</small>
+                            </div>
+                            <p class="mb-0 text-dark small">{{ n.message }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-bell-slash display-3 text-muted mb-3"></i>
+                        <h5>No notifications right now.</h5>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

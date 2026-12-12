@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Vaccine Inventory & Stock Availability – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <span class="badge bg-warning-subtle text-warning fw-bold px-3 py-1 rounded-pill mb-1">
+        <i class="fa-solid fa-boxes-stacked me-1"></i> Real-Time Cold Chain Stock
+      </span>
+      <h2 class="fw-bold mb-0">Vaccine Inventory & Availability Finder</h2>
+      <p class="text-muted small mb-0">Check live stock availability across Primary Health Centres and Private Clinics</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="kb-card p-4 mb-4 bg-white shadow-sm">
+    <form method="GET" action="{{ url_for('parent.vaccine_inventory') }}">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Facility Type</label>
+          <select name="type" class="form-select">
+            <option value="">All Health Facilities</option>
+            <option value="Government" {{ 'selected' if selected_type == 'Government' else '' }}>Government PHC/CHC (Free UIP)</option>
+            <option value="Private" {{ 'selected' if selected_type == 'Private' else '' }}>Private Clinics</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">District / Block</label>
+          <select name="district" class="form-select">
+            <option value="">All Districts</option>
+            {% for dist in districts %}
+              <option value="{{ dist }}" {{ 'selected' if selected_district == dist else '' }}>{{ dist }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Filter by Vaccine</label>
+          <select name="vaccine_id" class="form-select">
+            <option value="">All Vaccines</option>
+            {% for v in all_vaccines %}
+              <option value="{{ v.id }}" {{ 'selected' if selected_vaccine_id == v.id else '' }}>{{ v.name }} ({{ v.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Keyword Search</label>
+          <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Hospital or village..." value="{{ search_q }}">
+            <button type="submit" class="btn btn-kb-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Inventory Results Table -->
+  <div class="kb-card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Health Facility / Hospital</th>
+            <th>Type</th>
+            <th>Vaccine Name</th>
+            <th>Batch No.</th>
+            <th>Expiry Date</th>
+            <th class="text-center">Stock Quantity</th>
+            <th class="text-center pe-4">Availability Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if inventory_items %}
+            {% for item in inventory_items %}
+              <tr>
+                <td class="ps-4">
+                  <strong class="text-dark d-block">{{ item.hospital.name }}</strong>
+                  <span class="small text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i> {{ item.hospital.address }}</span>
+                </td>
+                <td>
+                  {% if item.hospital.type == 'Government' %}
+                    <span class="hospital-badge-govt">Government (₹0)</span>
+                  {% else %}
+                    <span class="hospital-badge-private">Private</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <strong class="text-primary">{{ item.vaccine.name }}</strong>
+                  <div class="small text-muted">{{ item.vaccine.code }} (Dose {{ item.vaccine.dose_number }})</div>
+                </td>
+                <td><code>{{ item.batch_number }}</code></td>
+                <td class="small">{{ item.expiry_date.strftime('%d-%m-%Y') }}</td>
+                <td class="text-center fw-bold fs-6">
+                  {{ item.stock_quantity }} doses
+                </td>
+                <td class="text-center pe-4">
+                  {% if item.status == 'Available' %}
+                    <span class="stock-available"><i class="fa-solid fa-circle-check me-1"></i> Available</span>
+                  {% elif item.status == 'Low Stock' %}
+                    <span class="stock-low"><i class="fa-solid fa-triangle-exclamation me-1"></i> Low Stock ({{ item.stock_quantity }})</span>
+                  {% else %}
+                    <span class="stock-out"><i class="fa-solid fa-circle-xmark me-1"></i> Out of Stock</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="fa-solid fa-box-open fs-2 mb-2 d-block"></i>
+                No inventory records match your selected filters.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

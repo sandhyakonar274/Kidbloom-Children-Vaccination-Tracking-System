@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Cost Comparison — Nerul, Navi Mumbai (400706) — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <span class="badge bg-danger rounded-pill px-3 py-1 mb-2"><i class="fas fa-map-marker-alt me-1"></i> Nerul, Navi Mumbai (400706)</span>
+        <h2 class="fw-bold text-dark mb-1">NMMC Govt vs Private Hospitals Cost Comparison</h2>
+        <p class="text-muted small mb-0">Compare Universal Immunization Program (₹0 Free) vaccines at NMMC Nerul Health Posts against private hospital prices in Nerul.</p>
+    </div>
+
+    <!-- Chart Teaser Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6" data-aos="fade-right">
+            <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fas fa-chart-pie text-success me-2"></i> Free vs Paid Vaccines Ratio</h5>
+                <div style="height: 220px;" class="position-relative">
+                    <canvas id="costRatioChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6" data-aos="fade-left">
+            <div class="glass-card cost-savings-panel p-4 rounded-4 border-0 shadow-sm bg-gradient-blue">
+                <i class="fas fa-piggy-bank display-3 opacity-25 position-absolute end-0 bottom-0 mb-3 me-3"></i>
+                <h4 class="fw-bold mb-2"><i class="fas fa-coins me-2"></i> UIP Family Savings Summary</h4>
+                <p class="opacity-90">By completing mandatory UIP vaccines at Government Urban Health Posts or PHCs instead of private clinics, families can save an estimated <b>₹{{ estimated_savings }}</b> per child across listed doses.</p>
+                <div class="p-3 bg-white bg-opacity-25 rounded-3 mt-3">
+                    <h5 class="fw-bold mb-0">₹0 Free Govt UIP Immunization</h5>
+                    <small>Available at authorized Government PHCs, CHCs, and Municipal Health Posts.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Cost Comparison Table -->
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white" data-aos="fade-up">
+        <h5 class="fw-bold text-dark mb-3"><i class="fas fa-table text-primary me-2"></i> Nerul Vaccine Price Benchmark Table</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vaccine Name</th>
+                        <th>Target Age</th>
+                        <th>Disease Prevented</th>
+                        <th>NMMC Govt Cost (Nerul)</th>
+                        <th>Private Clinic Cost (Nerul)</th>
+                        <th>Parent Savings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vaccines %}
+                    <tr>
+                        <td><b class="text-dark">{{ v.name }}</b> ({{ v.dose }})</td>
+                        <td><span class="badge bg-light text-primary border">{{ v.age_group }}</span></td>
+                        <td class="small">{{ v.disease_prevented }}</td>
+                        <td><span class="badge bg-success py-2 px-3 fs-6">₹0 FREE</span></td>
+                        <td><span class="text-danger fw-bold">₹{{ v.private_cost }}</span></td>
+                        <td><span class="badge bg-primary rounded-pill"><i class="fas fa-arrow-down me-1"></i> Save ₹{{ v.private_cost }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('costRatioChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['NMMC Government (₹0 Free)', 'Private Clinics (Paid)'],
+                datasets: [{
+                    data: [{{ free_count }}, {{ paid_count }}],
+                    backgroundColor: ['#C5DCCF', '#E8B7CC'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

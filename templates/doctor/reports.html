@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Immunization Reports — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <h2 class="fw-bold text-dark mb-1"><i class="fas fa-file-alt text-primary me-2"></i> Doctor Immunization Activity Reports</h2>
+        <p class="text-muted small mb-0">Complete log of verified vaccinations and medical officer notes.</p>
+    </div>
+
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white" data-aos="fade-up">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Child Name</th>
+                        <th>Parent Contact</th>
+                        <th>Vaccine</th>
+                        <th>Status</th>
+                        <th>Doctor Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.due_date.strftime('%d-%b-%Y') }}</td>
+                        <td><b>{{ r.child.name }}</b></td>
+                        <td>{{ r.child.parent.name }} ({{ r.child.parent.phone }})</td>
+                        <td><span class="badge bg-light text-dark border">{{ r.vaccine.name }}</span></td>
+                        <td>
+                            {% if r.status == 'Completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif r.status == 'Missed' %}
+                                <span class="badge bg-danger">Missed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ r.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ r.doctor_notes or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

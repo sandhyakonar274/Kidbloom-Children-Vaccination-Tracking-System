@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Doctors — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold text-dark mb-1"><i class="fas fa-user-md text-success me-2"></i> Doctor Accounts Management</h2>
+                <p class="text-muted small mb-0">Admin controls for creating doctor accounts and activating/deactivating privileges.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{{ url_for('admin.create_doctor') }}" class="btn btn-success btn-sm rounded-pill fw-bold">
+                    <i class="fas fa-plus-circle me-1"></i> Create Doctor Account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white" data-aos="fade-up">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Doctor Name</th>
+                        <th>Reg. ID</th>
+                        <th>Hospital & Location</th>
+                        <th>Email / Contact</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in doctors %}
+                    <tr>
+                        <td><b>Dr. {{ d.name }}</b><div class="small text-muted">{{ d.specialization }}</div></td>
+                        <td><span class="badge bg-light text-dark border">{{ d.registration_id }}</span></td>
+                        <td>{{ d.hospital_name }}<div class="small text-muted">{{ d.hospital_location }}</div></td>
+                        <td>{{ d.email }}<div class="small text-muted">{{ d.phone }}</div></td>
+                        <td>
+                            {% if d.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.toggle_doctor_status', id=d.id) }}">
+                                {% if d.is_active %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Deactivate</button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-pill">Activate</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">No doctors created yet. Click "Create Doctor Account" above.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Universal Child Immunization Schedule Guide – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">National Immunization Programme</span>
+    <h1 class="fw-bold">Official Child Vaccination Schedule Guide</h1>
+    <p class="text-muted col-lg-8 mx-auto">
+      Universal Immunization Programme (UIP) schedule recommended by health authorities for complete disease prevention from birth to 16 years.
+    </p>
+  </div>
+
+  <div class="kb-card shadow-sm border-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th class="py-3 px-4">Recommended Age</th>
+            <th class="py-3">Vaccine & Code</th>
+            <th class="py-3">Target Disease Protected</th>
+            <th class="py-3">Dose</th>
+            <th class="py-3">Administration Route</th>
+            <th class="py-3 text-center">Govt UIP Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vac in vaccines %}
+            <tr>
+              <td class="px-4 fw-bold text-dark">
+                {% if vac.recommended_age_weeks == 0 %}
+                  <span class="badge bg-danger rounded-pill px-3 py-2">At Birth (0 Days)</span>
+                {% elif vac.recommended_age_weeks < 52 %}
+                  <span class="badge bg-primary rounded-pill px-3 py-2">{{ vac.recommended_age_weeks }} Weeks</span>
+                {% else %}
+                  <span class="badge bg-purple rounded-pill px-3 py-2" style="background-color: #C7B8E8;">{{ (vac.recommended_age_weeks / 52)|round(1) }} Years</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong class="text-primary d-block">{{ vac.name }}</strong>
+                <span class="badge bg-light text-dark border">{{ vac.code }}</span>
+              </td>
+              <td><span class="text-secondary small">{{ vac.target_disease }}</span></td>
+              <td><span class="badge bg-secondary rounded-pill">Dose {{ vac.dose_number }} of {{ vac.total_doses }}</span></td>
+              <td><span class="small text-muted">{{ vac.route }}</span></td>
+              <td class="text-center">
+                <span class="badge bg-success-subtle text-success fw-bold px-3 py-2">100% Free (₹0)</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

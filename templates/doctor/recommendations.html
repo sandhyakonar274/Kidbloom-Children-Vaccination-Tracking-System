@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Diet & Medical Recommendations — KidBloom{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="kb-hero mb-4"><div><span class="badge bg-light text-info rounded-pill">Doctor-provided care plans</span><h2 class="fw-bold mt-2">Personalized Recommendations</h2><p class="mb-0 text-white-50">Create recommendations for a specific parent and child. Medical instructions are entered only by the authorized doctor.</p></div></div>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="kb-card p-4 h-100"><h5 class="fw-bold text-success">🥗 Personalized Diet Plan</h5>
+      <form method="post"><input type="hidden" name="kind" value="diet"><div class="row g-3">
+        <div class="col-12"><label class="form-label">Child / Mother</label><select name="child_id" class="form-select form-control-modern" required>{% for c in children %}<option value="{{ c.id }}">{{ c.name }} — {{ c.parent.name }}</option>{% endfor %}</select></div>
+        {% for name,label in [('general_recommendations','General recommendations'),('breakfast','Breakfast'),('mid_morning','Mid-morning'),('lunch','Lunch'),('evening_snack','Evening snack'),('dinner','Dinner'),('foods_to_include','Foods to include'),('foods_to_avoid','Foods to limit / avoid'),('hydration','Hydration'),('additional_notes','Additional notes')] %}<div class="col-12"><label class="form-label">{{ label }}</label><textarea name="{{ name }}" class="form-control form-control-modern" rows="2" {% if name in ['breakfast','lunch','dinner'] %}required{% endif %}></textarea></div>{% endfor %}
+      </div><button class="btn btn-success rounded-pill w-100 mt-3">Save Diet Plan</button></form>
+    </div></div>
+    <div class="col-lg-6"><div class="kb-card p-4 h-100"><h5 class="fw-bold text-primary">💊 Medical / Medication Recommendation</h5><div class="alert alert-warning small">Medication details must be entered and approved by the authorized doctor. KidBloom does not automatically diagnose or prescribe.</div>
+      <form method="post"><input type="hidden" name="kind" value="medical"><div class="row g-3">
+        <div class="col-12"><label class="form-label">Child / Mother</label><select name="child_id" class="form-select form-control-modern" required>{% for c in children %}<option value="{{ c.id }}">{{ c.name }} — {{ c.parent.name }}</option>{% endfor %}</select></div>
+        <div class="col-12"><label class="form-label">Medicine name (if applicable)</label><input name="medicine_name" class="form-control form-control-modern"></div>
+        <div class="col-12"><label class="form-label">Purpose / reason</label><textarea name="purpose" class="form-control form-control-modern" required></textarea></div>
+        <div class="col-12"><label class="form-label">Dosage / instructions</label><textarea name="dosage_instructions" class="form-control form-control-modern" required></textarea></div>
+        <div class="col-md-6"><label class="form-label">Frequency</label><input name="frequency" class="form-control form-control-modern" placeholder="e.g. Once daily" required></div>
+        <div class="col-md-6"><label class="form-label">Duration</label><input name="duration" class="form-control form-control-modern" placeholder="e.g. 5 days" required></div>
+        <div class="col-md-6"><label class="form-label">Start date</label><input type="date" name="start_date" min="{{ today }}" class="form-control form-control-modern"></div>
+        <div class="col-md-6"><label class="form-label">End date</label><input type="date" name="end_date" min="{{ today }}" class="form-control form-control-modern"></div>
+        <div class="col-12"><label class="form-label">Additional instructions</label><textarea name="additional_instructions" class="form-control form-control-modern"></textarea></div>
+        <div class="col-12"><label class="form-label">Doctor's notes</label><textarea name="doctor_notes" class="form-control form-control-modern"></textarea></div>
+      </div><button class="btn btn-primary rounded-pill w-100 mt-3">Save Medical Recommendation</button></form>
+    </div></div>
+  </div>
+  <div class="row g-4 mt-1"><div class="col-lg-6"><div class="kb-card p-4"><h5 class="fw-bold">Recent Diet Plans</h5>{% for p in diet_plans %}<div class="border rounded-3 p-3 mb-2"><b>{{ p.child.name }}</b> · {{ p.recommendation_date.strftime('%d %b %Y') }}<div class="small text-muted">{{ p.general_recommendations or 'Personalized meal plan' }}</div></div>{% else %}<div class="empty-state">No diet plans created yet.</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="kb-card p-4"><h5 class="fw-bold">Recent Medical Recommendations</h5>{% for m in medical_recommendations %}<div class="border rounded-3 p-3 mb-2"><b>{{ m.medicine_name or 'Medical recommendation' }}</b> · {{ m.child.name }}<div class="small text-muted">{{ m.frequency }} · {{ m.duration }}</div></div>{% else %}<div class="empty-state">No medical recommendations created yet.</div>{% endfor %}</div></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('input[type="date"]').forEach(input => { input.min = today; });
+  document.querySelectorAll('form').forEach(form => {
+    const start = form.querySelector('[name="start_date"]'); const end = form.querySelector('[name="end_date"]');
+    if (start && end) {
+      start.addEventListener('change', () => { end.min = start.value || today; if (end.value && end.value < end.min) end.value = end.min; });
+      end.addEventListener('change', () => { end.setCustomValidity(start.value && end.value < start.value ? 'End date cannot be before start date.' : ''); });
+    }
+  });
+});
+</script>{% endblock %}

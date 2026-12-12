@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Card Verification — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            {% if not card_valid %}
+                <div class="glass-card p-5 text-center rounded-4 border-0 shadow-sm bg-white">
+                    <div class="icon-shape bg-danger-subtle text-danger rounded-circle p-3 d-inline-block mb-3">
+                        <i class="fas fa-times-circle fs-1"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Invalid or Revoked QR Card</h2>
+                    <p class="text-muted mb-4">
+                        This QR verification token was not found or has been rotated by the parent. Please ask the parent for their latest Digital QR Vaccination Card.
+                    </p>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary rounded-pill px-4">Return to Home</a>
+                </div>
+            {% else %}
+                <div class="glass-card p-4 p-md-5 rounded-4 border-0 shadow-lg bg-white">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom mb-4">
+                        <div>
+                            <span class="badge bg-success rounded-pill px-3 py-2 mb-2">
+                                <i class="fas fa-shield-check me-1"></i> Authentic KidBloom Record
+                            </span>
+                            <h2 class="fw-bold text-dark mb-0">Card ID: {{ card_code }}</h2>
+                            <small class="text-muted">Last Updated: {{ qr_card.updated_at.strftime('%d %b %Y, %I:%M %p UTC') if qr_card.updated_at else 'Recently' }}</small>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="badge bg-primary-subtle text-primary border px-3 py-2 rounded-pill fs-6">
+                                Compliance: {{ score }}% ({{ score_label }})
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Non-PII Immunization Summary (Safe for Verification) -->
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 bg-success-subtle border">
+                                <div class="fs-3 fw-bold text-success">{{ completed_count }}</div>
+                                <div class="small fw-semibold text-dark">Completed Doses</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 bg-primary-subtle border">
+                                <div class="fs-3 fw-bold text-primary">{{ upcoming_count }}</div>
+                                <div class="small fw-semibold text-dark">Upcoming / Pending</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 bg-danger-subtle border">
+                                <div class="fs-3 fw-bold text-danger">{{ missed_count }}</div>
+                                <div class="small fw-semibold text-dark">Missed Doses</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if is_authorized and child %}
+                        <!-- Full Verified Record for Authorized Parent / Doctor / Admin -->
+                        <div class="p-4 rounded-4 bg-light border mb-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <h4 class="fw-bold text-dark mb-0">{{ child.name }}</h4>
+                                <span class="badge bg-info text-dark">Authorized Medical View</span>
+                            </div>
+                            <div class="row g-2 small">
+                                <div class="col-md-4"><b>DOB:</b> {{ child.dob.strftime('%d %b %Y') }}</div>
+                                <div class="col-md-4"><b>Age:</b> {{ child.age_display }}</div>
+                                <div class="col-md-4"><b>Gender / Blood:</b> {{ child.gender }} / {{ child.blood_group }}</div>
+                                <div class="col-md-6"><b>Parent / Guardian:</b> {{ child.parent.name }} ({{ child.parent.phone }})</div>
+                                <div class="col-md-6"><b>Location:</b> {{ child.parent.village }}, {{ child.parent.district }} - {{ child.parent.pincode }}</div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3"><i class="fas fa-syringe text-primary me-2"></i> Verified Immunization Schedule</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Vaccine</th>
+                                        <th>Age Milestone</th>
+                                        <th>Due Date</th>
+                                        <th>Given Date</th>
+                                        <th>Status</th>
+                                        <th>Verified By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in records %}
+                                    <tr>
+                                        <td><b>{{ r.vaccine.name }}</b> <span class="text-muted">({{ r.vaccine.dose }})</span></td>
+                                        <td>{{ r.vaccine.age_group }}</td>
+                                        <td>{{ r.due_date.strftime('%d-%b-%Y') }}</td>
+                                        <td>{{ r.given_date.strftime('%d-%b-%Y') if r.given_date else '-' }}</td>
+                                        <td>
+                                            {% if r.status == 'Completed' %}
+                                                <span class="badge badge-status-completed">Completed</span>
+                                            {% elif r.status == 'Missed' %}
+                                                <span class="badge badge-status-missed">Missed</span>
+                                            {% elif r.status == 'Pending Approval' %}
+                                                <span class="badge badge-status-pending">Pending</span>
+                                            {% else %}
+                                                <span class="badge badge-status-upcoming">Upcoming</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ 'Dr. ' ~ r.doctor.name if r.doctor else '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <!-- Privacy Protected Notice for Public Scanners -->
+                        <div class="alert alert-info border-0 rounded-4 p-4 mb-0">
+                            <h5 class="fw-bold mb-2"><i class="fas fa-user-shield me-2"></i> Child Privacy Protected</h5>
+                            <p class="small mb-3">
+                                To protect child healthcare privacy, personal details (name, date of birth, parent contact, and clinical notes) are not exposed on public QR scans.
+                                Authorized Parents or Medical Officers can sign in below to inspect the full verified immunization record.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm rounded-pill px-4">
+                                    <i class="fas fa-sign-in-alt me-1"></i> Parent Sign In
+                                </a>
+                                <a href="{{ url_for('auth.doctor_login') }}" class="btn btn-outline-success btn-sm rounded-pill px-4">
+                                    <i class="fas fa-user-md me-1"></i> Doctor Portal Sign In
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

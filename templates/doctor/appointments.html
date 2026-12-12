@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Appointments — Doctor Portal — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Hospital-Linked Clinical Queue</span>
+            <h2 class="fw-bold mt-2 mb-1">Scheduled Vaccination Appointments</h2>
+            <p class="mb-0 small">Recording administration converts reserved batch stock to administered and updates the child's immunization record.</p>
+        </div>
+    </div>
+
+    <div class="kb-card p-4">
+        <div class="table-responsive">
+            <table class="table align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date &amp; Slot</th>
+                        <th>Child &amp; Parent</th>
+                        <th>Vaccine &amp; Reserved Batch</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td><b>{{ a.appointment_date.strftime('%d %b %Y') }}</b><div class="text-muted">{{ a.time_slot }}</div></td>
+                        <td>
+                            <a href="{{ url_for('doctor.child_records', child_id=a.child.id) }}" class="fw-bold text-decoration-none">{{ a.child.name }}</a>
+                            <div class="text-muted">{{ a.parent.name }} · {{ a.parent.phone }}</div>
+                        </td>
+                        <td>
+                            <b>{{ a.vaccine.name }}</b> ({{ a.vaccine.dose }})
+                            <div class="text-muted">{% if a.batch %}Batch: <code>{{ a.batch.batch_number }}</code>{% else %}Awaiting reservation{% endif %}</div>
+                        </td>
+                        <td>
+                            <span class="badge {% if a.status == 'Confirmed' %}bg-primary{% elif a.status == 'Completed' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ a.status }}</span>
+                        </td>
+                        <td>
+                            {% if a.status == 'Confirmed' %}
+                                <button type="button" class="btn btn-sm btn-success rounded-pill" data-bs-toggle="modal" data-bs-target="#administer{{ a.id }}">
+                                    <i class="fas fa-syringe me-1"></i> Administer Dose
+                                </button>
+                            {% elif a.status == 'Completed' %}
+                                <span class="text-success"><i class="fas fa-check-circle me-1"></i>Completed</span>
+                            {% else %}
+                                <span class="text-muted">Awaiting hospital confirmation</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No appointments assigned to your hospital yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for a in appointments if a.status == 'Confirmed' %}
+<div class="modal fade" id="administer{{ a.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <form method="POST" action="{{ url_for('doctor.administer_appointment', appointment_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Administer {{ a.vaccine.name }} — {{ a.child.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-bold">Administration Date</label>
+                    <input type="date" name="given_date" value="{{ now_date }}" max="{{ now_date }}" class="form-control mb-3" required>
+                    <label class="form-label small fw-bold">Clinical Notes</label>
+                    <textarea name="doctor_notes" class="form-control" rows="2" placeholder="Injection site, reaction observation, etc."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success rounded-pill">Confirm Administered</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

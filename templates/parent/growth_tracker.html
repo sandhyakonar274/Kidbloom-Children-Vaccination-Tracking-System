@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Growth Tracker — {{ child.name }} — KidBloom{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="kb-hero mb-4">
+    <div>
+      <span class="badge bg-light text-primary rounded-pill">Growth Tracking</span>
+      <h2 class="fw-bold mt-2">{{ child.name }}'s Growth Dashboard</h2>
+      <p class="mb-0">Chronological height, weight, and head circumference measurements recorded for this child.</p>
+    </div>
+    <button type="button" class="btn btn-light rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#growthModal">
+      <i class="fas fa-plus me-1"></i> Add Measurement
+    </button>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="metric-card"><span>Latest Height</span><strong>{{ latest.height_cm if latest else '—' }}{% if latest %} cm{% endif %}</strong></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="metric-card"><span>Latest Weight</span><strong>{{ latest.weight_kg if latest else '—' }}{% if latest %} kg{% endif %}</strong></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="metric-card"><span>Head Circumference</span><strong>{{ latest.head_circ_cm if latest and latest.head_circ_cm else '—' }}{% if latest and latest.head_circ_cm %} cm{% endif %}</strong></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="metric-card"><span>Last Measured</span><strong>{{ latest.record_date.strftime('%d %b %Y') if latest else '—' }}</strong></div>
+    </div>
+  </div>
+
+  {% if growth_history %}
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="kb-card p-4">
+        <h5 class="fw-bold">Height over time (cm)</h5>
+        <div class="chart-wrap"><canvas id="heightChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="kb-card p-4">
+        <h5 class="fw-bold">Weight over time (kg)</h5>
+        <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="kb-card p-5 text-center mb-4">
+    <i class="fas fa-chart-line fs-1 text-muted mb-3"></i>
+    <h5 class="fw-bold">No growth records available yet.</h5>
+    <p class="text-muted">Add the first measurement to start the growth history.</p>
+  </div>
+  {% endif %}
+
+  <div class="kb-card p-4 mb-3">
+    <h5 class="fw-bold mb-3">Growth History</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Date</th><th>Age</th><th>Height</th><th>Weight</th><th>Head Circ.</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for g in growth_history %}
+          <tr>
+            <td>{{ g.record_date.strftime('%d %b %Y') }}</td>
+            <td>{{ g.age_months }} months</td>
+            <td><b>{{ g.height_cm }} cm</b></td>
+            <td><b>{{ g.weight_kg }} kg</b></td>
+            <td>{{ (g.head_circ_cm ~ ' cm') if g.head_circ_cm else '—' }}</td>
+            <td class="small text-muted">{{ g.doctor_remarks or 'Logged by parent' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty-state">No growth records available yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="alert alert-light border small rounded-4 mb-0">
+    <i class="fas fa-info-circle text-primary me-1"></i>
+    <strong>Clinical Reference Note:</strong> Regular height, weight, and head circumference tracking helps pediatricians assess child growth against WHO Child Growth Standards. Discuss any sudden flattening or drop in measurements with your doctor.
+  </div>
+</div>
+
+<div class="modal fade" id="growthModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header">
+          <h5 class="fw-bold mb-0">Add Growth Measurement</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label small fw-bold">Measurement date</label>
+          <input type="date" name="record_date" max="{{ today_date }}" min="{{ child.dob.isoformat() }}" value="{{ today_date }}" class="form-control" required>
+          <label class="form-label small fw-bold mt-3">Height (cm)</label>
+          <input type="number" name="height_cm" step="0.1" min="20" max="210" class="form-control" required>
+          <label class="form-label small fw-bold mt-3">Weight (kg)</label>
+          <input type="number" name="weight_kg" step="0.1" min="0.5" max="120" class="form-control" required>
+          <label class="form-label small fw-bold mt-3">Head circumference (cm, optional)</label>
+          <input type="number" name="head_circ_cm" step="0.1" min="20" max="70" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success rounded-pill">Save Measurement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const labels = {{ dates_json|tojson }};
+  const heights = {{ heights_json|tojson }};
+  const weights = {{ weights_json|tojson }};
+  function renderChart(id, label, data, color) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    new Chart(el, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{ label: label, data: data, borderColor: color, backgroundColor: color + '22', tension: 0.3, fill: true }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 600 },
+        plugins: { legend: { position: 'bottom' } },
+        scales: { x: { title: { display: true, text: 'Measurement date' } }, y: { beginAtZero: false } }
+      }
+    });
+  }
+  renderChart('heightChart', 'Height (cm)', heights, '#0b5ed7');
+  renderChart('weightChart', 'Weight (kg)', weights, '#20c997');
+});
+</script>
+{% endblock %}

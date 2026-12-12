@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Login — KidBloom Healthcare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5" data-aos="zoom-in">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-green text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-user-md fs-2" style="color:#102A43 !important;-webkit-text-fill-color:#102A43 !important;opacity:1 !important"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Medical Officer Portal</h3>
+                    <p class="text-muted small">
+                        Sign in with your administrator-provisioned KidBloom doctor credentials.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.doctor_login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">
+                            <i class="fas fa-envelope me-1"></i> Doctor Official Email
+                        </label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control form-control-modern"
+                            placeholder="Enter your registered email"
+                            required
+                            autocomplete="email"
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">
+                            <i class="fas fa-key me-1"></i> Password
+                        </label>
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control form-control-modern"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-doctor-action rounded-pill w-100 py-3 mb-4 fw-bold fs-6">
+                        <i class="fas fa-stethoscope me-2"></i> Login to Doctor Portal
+                    </button>
+                </form>
+
+                <div class="p-3 bg-light rounded-4 text-center small text-muted border">
+                    <i class="fas fa-shield-alt text-success me-1"></i>
+                    <strong>Admin-Provisioned Access Only:</strong> Doctor accounts cannot be self-registered publicly. Contact your Hospital or KidBloom System Administrator to issue or activate credentials.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

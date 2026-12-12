@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Reschedule Vaccine — {{ child.name }} — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7" data-aos="fade-up">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <div class="icon-shape bg-gradient-yellow text-white rounded-circle p-3 d-inline-block mb-3 shadow">
+                        <i class="fas fa-calendar-alt fs-2" style="color:#102A43 !important;-webkit-text-fill-color:#102A43 !important;opacity:1 !important"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Reschedule Vaccine Appointment</h3>
+                    <p class="text-muted small">Select your preferred date, time slot, and healthcare facility for <b>{{ record.vaccine.name }}</b>.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('parent.reschedule', record_id=record.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted"><i class="fas fa-child me-1"></i> Child Name</label>
+                        <input type="text" class="form-control form-control-modern" value="{{ child.name }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted"><i class="fas fa-syringe me-1"></i> Vaccine Name</label>
+                        <input type="text" class="form-control form-control-modern" value="{{ record.vaccine.name }} ({{ record.vaccine.dose }})" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted"><i class="fas fa-comment-medical me-1"></i> Reason for Rescheduling</label>
+                        <select name="reason" class="form-select form-control-modern" required>
+                            <option value="Child was unwell / fever">Child was unwell / fever</option>
+                            <option value="Parent out of village / traveling">Parent out of village / traveling</option>
+                            <option value="Vaccine stock unavailable at PHC">Vaccine stock unavailable at PHC</option>
+                            <option value="Weather / heavy rain disruption">Weather / heavy rain disruption</option>
+                            <option value="Other personal reason">Other personal reason</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-calendar-day me-1"></i> Preferred Date</label>
+                            <input type="date" name="preferred_date" id="preferredDate" class="form-control form-control-modern" min="{{ min_date }}" max="{{ max_date }}" required>
+                            <div class="form-text">Choose today or a date within the next 3 calendar months.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-clock me-1"></i> Preferred Time Slot</label>
+                            <select name="preferred_time" id="preferredTime" class="form-select form-control-modern" required>
+                                <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                                <option value="Afternoon (1:00 PM - 4:00 PM)">Afternoon (1:00 PM - 4:00 PM)</option>
+                                <option value="Evening (4:00 PM - 6:00 PM)">Evening (4:00 PM - 6:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted"><i class="fas fa-hospital me-1"></i> Preferred Hospital / PHC Center</label>
+                        <select name="hospital_id" id="hospitalSelect" class="form-select form-control-modern" required>
+                            {% if hospitals %}
+                                {% for h in hospitals %}
+                                    <option value="{{ h.id }}">{{ h.name }} ({{ h.hospital_type }} - {{ h.city or h.village }}{% if h.pincode %}, {{ h.pincode }}{% endif %})</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="" disabled selected>No hospitals currently available</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div id="slotAvailability" class="alert alert-info py-2 small" role="status">Choose a date, time and hospital to check slot availability (maximum 10 bookings).</div>
+
+                    <button type="submit" id="rescheduleSubmit" class="btn btn-warning rounded-pill w-100 py-3 fw-bold text-dark">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Reschedule Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const dateInput = document.getElementById('preferredDate');
+  const timeInput = document.getElementById('preferredTime');
+  const hospitalInput = document.getElementById('hospitalSelect');
+  const statusBox = document.getElementById('slotAvailability');
+  const submitButton = document.getElementById('rescheduleSubmit');
+  if (!dateInput || !timeInput || !hospitalInput || !statusBox) return;
+
+  async function refreshAvailability() {
+    if (!dateInput.value || !timeInput.value || !hospitalInput.value) {
+      statusBox.className = 'alert alert-info py-2 small';
+      statusBox.textContent = 'Choose a date, time and hospital to check slot availability (maximum 10 bookings).';
+      submitButton.disabled = false;
+      return;
+    }
+    statusBox.className = 'alert alert-info py-2 small';
+    statusBox.textContent = 'Checking availability…';
+    try {
+      const params = new URLSearchParams({date: dateInput.value, time: timeInput.value, hospital_id: hospitalInput.value});
+      const response = await fetch('{{ url_for("parent.reschedule_availability") }}?' + params.toString());
+      const data = await response.json();
+      if (!response.ok || data.status !== 'success') throw new Error(data.message || 'Could not check availability.');
+      if (data.full) {
+        statusBox.className = 'alert alert-danger py-2 small';
+        statusBox.textContent = `This slot is fully booked (${data.booked}/${data.capacity}). Please choose another slot.`;
+        submitButton.disabled = true;
+      } else {
+        statusBox.className = 'alert alert-success py-2 small';
+        statusBox.textContent = `${data.booked}/${data.capacity} bookings reserved. ${data.remaining} spaces remaining.`;
+        submitButton.disabled = false;
+      }
+    } catch (error) {
+      statusBox.className = 'alert alert-warning py-2 small';
+      statusBox.textContent = 'Availability could not be refreshed. The server will still validate the slot when submitted.';
+      submitButton.disabled = false;
+    }
+  }
+  [dateInput, timeInput, hospitalInput].forEach(el => el.addEventListener('change', refreshAvailability));
+  const form = dateInput.closest('form');
+  form.addEventListener('submit', function(e) {
+    if (!dateInput.value || dateInput.value < dateInput.min || dateInput.value > dateInput.max) {
+      e.preventDefault(); dateInput.setCustomValidity('Please select a date between today and the next 3 calendar months.'); dateInput.reportValidity();
+    } else dateInput.setCustomValidity('');
+  });
+  dateInput.addEventListener('input', () => dateInput.setCustomValidity(''));
+  refreshAvailability();
+});
+</script>
+{% endblock %}

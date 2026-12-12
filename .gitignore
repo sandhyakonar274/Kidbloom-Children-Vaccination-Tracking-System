@@ -1,0 +1,8 @@
+.env
+.venv/
+instance/
+__pycache__/
+*.pyc
+static/uploads/*
+static/qr_codes/*
+static/pdf_reports/*

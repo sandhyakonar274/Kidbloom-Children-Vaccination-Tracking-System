@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Profile & Verification Docs — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <span class="badge bg-light text-primary rounded-pill">Verification Status: {{ hospital.verification_status }}</span>
+            <h2 class="fw-bold mt-2 mb-1">{{ hospital.name }}</h2>
+            <p class="mb-0 small">Last Verified: {{ hospital.last_verified_at.strftime('%d %b %Y') if hospital.last_verified_at else 'Not yet verified' }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kb-card p-4">
+                <h5 class="fw-bold mb-3">Update Institutional Details &amp; Supporting Documents</h5>
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Address</label>
+                            <input type="text" name="location" class="form-control" value="{{ hospital.location }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">City / Village</label>
+                            <input type="text" name="city" class="form-control" value="{{ hospital.city or hospital.village }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">District</label>
+                            <input type="text" name="district" class="form-control" value="{{ hospital.district }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Contact Number</label>
+                            <input type="tel" name="contact_number" class="form-control" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" value="{{ hospital.contact_number[3:] if hospital.contact_number and hospital.contact_number.startswith('+91') else (hospital.contact_number or '') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Operating Hours</label>
+                            <input type="text" name="timings" class="form-control" value="{{ hospital.timings }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Vaccination Services</label>
+                            <input type="text" name="services_offered" class="form-control" value="{{ hospital.services_offered or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Document Type</label>
+                            <input type="text" name="doc_type" class="form-control" value="Clinical Establishment License">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Upload Proof (PNG/JPG/PDF)</label>
+                            <input type="file" name="verification_doc" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-kidbloom rounded-pill mt-4 px-4 fw-bold">Save Changes</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Submitted Verification Documents</h5>
+                {% for d in docs %}
+                    <div class="p-3 rounded-3 bg-light border mb-2 small d-flex justify-content-between align-items-center">
+                        <div>
+                            <b>{{ d.doc_type }}</b>
+                            <div class="text-muted">Uploaded {{ d.uploaded_at.strftime('%d %b %Y') }}</div>
+                            <a href="{{ url_for('static', filename=d.file_path) }}" target="_blank">View File</a>
+                        </div>
+                        <span class="badge {% if d.review_status == 'Verified' %}bg-success{% elif d.review_status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ d.review_status }}</span>
+                    </div>
+                {% else %}
+                    <div class="empty-state">No verification documents uploaded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

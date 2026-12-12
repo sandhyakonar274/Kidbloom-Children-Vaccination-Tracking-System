@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Onboarding & Verification — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white">
+                <div class="text-center mb-4">
+                    <span class="badge bg-primary rounded-pill px-3 py-2 mb-2"><i class="fas fa-hospital me-1"></i> Institutional Onboarding</span>
+                    <h2 class="fw-bold text-dark">Register Your Hospital or Pediatric Clinic</h2>
+                    <p class="text-muted small">Only administrator-verified hospitals with valid documentation appear in public parent searches and appointment bookings.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('hospital.register') }}" enctype="multipart/form-data" onsubmit="return confirmHospitalEmailOtp()">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <h6 class="fw-bold text-primary mb-3"><i class="fas fa-building me-1"></i> Institutional Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Official Hospital / Clinic Name</label>
+                            <input type="text" name="hospital_name" class="form-control form-control-modern" required value="{{ form_data.hospital_name if form_data else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-muted">Facility Type</label>
+                            <select name="hospital_type" class="form-select form-control-modern">
+                                <option value="Private">Private Clinic / Hospital</option>
+                                <option value="Government">Government PHC / CHC</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-muted">Reg. / License No.</label>
+                            <input type="text" name="license_number" class="form-control form-control-modern" placeholder="e.g. MH-CLINIC-2026" required value="{{ form_data.license_number if form_data else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Verified Full Address</label>
+                            <input type="text" name="location" class="form-control form-control-modern" required value="{{ form_data.location if form_data else '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-muted">City / Town</label>
+                            <input type="text" name="city" class="form-control form-control-modern" required value="{{ form_data.city if form_data else '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-muted">District</label>
+                            <input type="text" name="district" class="form-control form-control-modern" required value="{{ form_data.district if form_data else '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-muted">PIN Code</label>
+                            <input type="text" name="pincode" class="form-control form-control-modern" maxlength="6" pattern="\d{6}" required value="{{ form_data.pincode if form_data else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-muted">Hospital Contact Phone</label>
+                            <input type="tel" name="hospital_phone" class="form-control form-control-modern" placeholder="10-digit mobile number" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required value="{{ form_data.hospital_phone if form_data else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-muted">Official Hospital Email (Optional)</label>
+                            <input type="email" name="official_email" class="form-control form-control-modern" value="{{ form_data.official_email if form_data else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-muted">Operating Hours</label>
+                            <input type="text" name="timings" class="form-control form-control-modern" placeholder="9:00 AM - 6:00 PM" value="{{ form_data.timings if form_data else '9:00 AM - 6:00 PM' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-muted">Available Vaccination Services</label>
+                            <input type="text" name="services_offered" class="form-control form-control-modern" value="{{ form_data.services_offered if form_data else 'Child Immunization & Pediatric Care' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-muted">Registration / Clinical Establishment Document (PNG/JPG/PDF)</label>
+                            <input type="file" name="verification_doc" class="form-control form-control-modern" accept=".png,.jpg,.jpeg,.webp,.pdf">
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mb-3"><i class="fas fa-user-tie me-1"></i> Authorized Hospital Representative</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Representative Full Name</label>
+                            <input type="text" name="rep_name" class="form-control form-control-modern" required value="{{ form_data.rep_name if form_data else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Role / Designation</label>
+                            <input type="text" name="role_title" class="form-control form-control-modern" value="{{ form_data.role_title if form_data else 'Hospital Administrator' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Representative Email (OTP Verified)</label>
+                            <div class="input-group">
+                                <input type="email" id="hospEmailInput" name="rep_email" class="form-control form-control-modern" required value="{{ form_data.rep_email if form_data else '' }}">
+                                <button type="button" class="btn btn-outline-primary" onclick="sendOtp(document.getElementById('hospEmailInput').value, 'email', 'hospOtpDisplay', 'hospital_register')">Send OTP</button>
+                            </div>
+                            <div id="hospOtpDisplay" class="small mt-1" aria-live="polite"></div>
+                            <div class="input-group mt-2">
+                                <input type="text" id="hospOtpInput" class="form-control" inputmode="numeric" maxlength="6" placeholder="6-digit email OTP">
+                                <button type="button" class="btn btn-outline-secondary" onclick="verifyOtp(document.getElementById('hospEmailInput').value, 'hospOtpInput', 'hospVerifyDisplay', 'hospEmailVerified', 'email', 'hospital_register')">Verify</button>
+                            </div>
+                            <div id="hospVerifyDisplay" class="small mt-1" aria-live="polite"></div>
+                            <input type="hidden" id="hospEmailVerified" value="false">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Representative Mobile Number</label>
+                            <input type="tel" name="rep_phone" class="form-control form-control-modern" placeholder="10-digit mobile" maxlength="10" minlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required value="{{ form_data.rep_phone if form_data else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Password (min 8 chars)</label>
+                            <input type="password" name="password" class="form-control form-control-modern" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-control form-control-modern" minlength="8" autocomplete="new-password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-kidbloom rounded-pill w-100 py-3 fw-bold">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Hospital for Verification
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 small text-muted">
+                    Already onboarded? <a href="{{ url_for('hospital.login') }}" class="fw-bold text-primary">Sign in to Hospital Portal</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function confirmHospitalEmailOtp() {
+    if (document.getElementById('hospEmailVerified').value !== 'true') {
+        alert('Please verify the representative email address with the 6-digit OTP first.');
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

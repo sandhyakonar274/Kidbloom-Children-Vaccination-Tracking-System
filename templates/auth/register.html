@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Registration — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg">
+                <div class="text-center mb-4">
+                    <span class="badge bg-success rounded-pill px-3 py-2 mb-2"><i class="fas fa-user-plus"></i> New Account Signup</span>
+                    <h2 class="fw-bold text-dark">Register Parent Profile</h2>
+                   <p class="text-muted small">Enter your details and verify your email address to register.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" onsubmit="return confirmRegistrationVerification()">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-user me-1"></i> Parent Full Name</label>
+                            <input type="text" name="name" class="form-control form-control-modern" placeholder="e.g. Sunita Patil" required value="{{ form_data.name if form_data else '' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-envelope me-1"></i> Email Address</label>
+                            <div class="input-group">
+                                <input type="email" id="emailInput" name="email" class="form-control form-control-modern" placeholder="sunita@example.com" required value="{{ form_data.email if form_data else '' }}">
+                                <button type="button" class="btn btn-outline-primary rounded-end-4" onclick="sendOtp(document.getElementById('emailInput').value, 'email', 'emailOtpDisplay')">
+                                    Send OTP
+                                </button>
+                            </div>
+                            <div id="emailOtpDisplay" class="small mt-2" aria-live="polite"></div>
+                            <div class="input-group mt-2"><input type="text" id="emailOtpInput" class="form-control" inputmode="numeric" maxlength="6" placeholder="6-digit email OTP"><button type="button" class="btn btn-outline-secondary" onclick="verifyOtp(document.getElementById('emailInput').value, 'emailOtpInput', 'emailVerifyDisplay', 'emailVerified', 'email')">Verify</button></div><div id="emailVerifyDisplay" class="small mt-1"></div><input type="hidden" id="emailVerified" value="false">
+                        </div>
+<div class="col-md-6">
+    <label class="form-label fw-bold small text-muted">
+        <i class="fas fa-phone me-1"></i> Phone Number
+    </label>
+    <input
+        type="tel"
+        id="phoneInput"
+        name="phone"
+        class="form-control form-control-modern"
+        placeholder="9876543210"
+        autocomplete="tel"
+        inputmode="numeric"
+        pattern="[6-9][0-9]{9}"
+        title="Enter a valid 10-digit Indian mobile number"
+        minlength="10"
+        maxlength="10"
+        required
+        value="{{ form_data.phone if form_data else '' }}"
+    >
+    <small class="text-muted">
+        Used for vaccination reminders and important notifications.
+    </small>
+</div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-map-marker-alt me-1"></i> Area / Village</label>
+                            <input type="text" name="village" class="form-control form-control-modern" placeholder="e.g. Nerul" required value="{{ form_data.village if form_data else 'Nerul' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-city me-1"></i> City / District</label>
+                            <input type="text" name="district" class="form-control form-control-modern" placeholder="e.g. Navi Mumbai" required value="{{ form_data.district if form_data else 'Navi Mumbai' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-map me-1"></i> State</label>
+                            <input type="text" name="state" class="form-control form-control-modern" placeholder="e.g. Maharashtra" required value="{{ form_data.state if form_data else 'Maharashtra' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-mail-bulk me-1"></i> Pincode</label>
+                            <input type="text" name="pincode" class="form-control form-control-modern" placeholder="400706" required value="{{ form_data.pincode if form_data else '400706' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-lock me-1"></i> Password</label>
+                            <input type="password" name="password" class="form-control form-control-modern" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted"><i class="fas fa-check-double me-1"></i> Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-control form-control-modern" placeholder="Re-enter password" minlength="8" autocomplete="new-password" required>
+                        </div>
+
+                        <div class="col-12 mt-2">
+                            <div class="form-check p-3 rounded-4 bg-light border">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" name="consent_accepted" id="consentAccepted" value="1" required>
+                                <label class="form-check-label small text-dark" for="consentAccepted">
+                                    I am the parent or legal guardian and give informed consent to store child vaccination and growth records securely on KidBloom in accordance with the <a href="{{ url_for('privacy') }}" target="_blank" class="fw-bold">Privacy &amp; Data Protection Policy</a>.
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-kidbloom w-100 py-3 rounded-pill">
+                            <i class="fas fa-check-circle me-2"></i> Register Account &amp; Proceed
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3 small text-muted">
+                    Already registered? <a href="{{ url_for('auth.login') }}" class="text-primary fw-bold">Login Here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function confirmRegistrationVerification() {
+    const email = document.getElementById('emailInput')
+        .value.trim().toLowerCase();
+
+    if (document.getElementById('emailVerified').value !== 'true') {
+        alert('Please verify your email address before registering.');
+        return false;
+    }
+
+    return true;
+}
+</script>
+{% endblock %}

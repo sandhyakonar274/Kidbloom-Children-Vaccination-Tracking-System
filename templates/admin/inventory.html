@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Batch Inventory Audit — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white">
+        <h2 class="fw-bold text-dark mb-1"><i class="fas fa-boxes text-success me-2"></i> Network Vaccine Batch Monitoring</h2>
+        <p class="text-muted small mb-0">Monitor real hospital-submitted vaccine batches, expiry dates, and stale availability flags (&gt; {{ stale_days }} days).</p>
+    </div>
+
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hospital</th>
+                        <th>Vaccine &amp; Batch</th>
+                        <th>Avail / Res / Admin</th>
+                        <th>Expiry</th>
+                        <th>Last Updated</th>
+                        <th>Effective Status</th>
+                        <th>Admin Override</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in batches %}
+                    {% set lbl = b.effective_status(stale_days) %}
+                    <tr>
+                        <td><b>{{ b.hospital.name }}</b><div class="text-muted">{{ b.hospital.city or b.hospital.village }}</div></td>
+                        <td><b>{{ b.vaccine.name }}</b><div class="text-muted"><code>{{ b.batch_number }}</code> · {{ b.manufacturer }}</div></td>
+                        <td><b>{{ b.available_quantity }}</b> / {{ b.reserved_quantity }} / {{ b.administered_quantity }}</td>
+                        <td>{{ b.expiry_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ b.last_updated.strftime('%d %b %Y %H:%M') }}<div class="text-muted">{{ b.updated_by_name or b.updated_by_role }}</div></td>
+                        <td><span class="badge {% if lbl == 'Verified Available' %}bg-success{% elif lbl == 'Expired' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ lbl }}</span></td>
+                        <td>
+                            <form method="POST" class="d-flex gap-1">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="batch_id" value="{{ b.id }}">
+                                <select name="verification_status" class="form-select form-select-sm" style="width: 115px;">
+                                    {% for st in ['Verified', 'Unverified', 'Expired'] %}
+                                        <option value="{{ st }}" {% if b.verification_status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Set</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty-state">No hospital vaccine batches recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hospital.name }} — Hospital Dashboard — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="kb-hero mb-4">
+        <div>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge {% if hospital.verification_status == 'Verified' %}bg-success{% elif hospital.verification_status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill px-3 py-1">
+                    Verification: {{ hospital.verification_status }}
+                </span>
+                <span class="badge {% if active_sub %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1">
+                    Plan: {{ active_sub.plan.name if active_sub else 'No Active Paid Plan' }}
+                </span>
+            </div>
+            <h2 class="fw-bold mb-1">{{ hospital.name }}</h2>
+            <p class="mb-0 small">{{ hospital.location }}, {{ hospital.city or hospital.village }}, {{ hospital.district }} - {{ hospital.pincode }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('hospital.inventory') }}" class="btn btn-light rounded-pill btn-sm fw-bold"><i class="fas fa-boxes me-1"></i> Update Stock</a>
+            <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-light rounded-pill btn-sm fw-bold"><i class="fas fa-credit-card me-1"></i> Subscription</a>
+        </div>
+    </div>
+
+    {% if hospital.verification_status != 'Verified' %}
+    <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4">
+        <i class="fas fa-shield-alt me-2"></i>
+        <strong>Verification Status: {{ hospital.verification_status }}</strong> — Your hospital will appear in parent searches and accept confirmed appointments once an administrator verifies your documents.
+        <a href="{{ url_for('hospital.profile') }}" class="fw-bold ms-2">Review Profile &amp; Docs</a>
+    </div>
+    {% endif %}
+
+    {% if stale_count > 0 or expired_batches > 0 %}
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Stock Freshness Alert:</strong> {{ stale_count }} batch(es) are stale and {{ expired_batches }} batch(es) are expired. Stale batches show <em>"Availability not confirmed"</em> to parents until updated.
+        <a href="{{ url_for('hospital.inventory') }}" class="fw-bold ms-2">Update Batches Now</a>
+    </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="metric-card"><span>Verified Doses</span><strong>{{ total_available_doses }}</strong><small class="text-muted">{{ batches_count }} active batches</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card"><span>Pending Requests</span><strong>{{ pending_appts }}</strong><small class="text-muted">Awaiting confirmation</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card"><span>Confirmed Visits</span><strong>{{ confirmed_appts }}</strong><small class="text-muted">Stock reserved</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card"><span>Linked Doctors</span><strong>{{ doctors_count }}</strong><small class="text-muted">Authorized clinicians</small></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fas fa-bell text-primary me-2"></i>Hospital Notifications</h5>
+                {% for n in notifications %}
+                    <div class="p-3 rounded-3 bg-light border mb-2 small">
+                        <div class="d-flex justify-content-between">
+                            <b>{{ n.title }}</b>
+                            <span class="text-muted">{{ n.created_at.strftime('%d %b %Y') }}</span>
+                        </div>
+                        <div class="text-muted mt-1">{{ n.message }}</div>
+                    </div>
+                {% else %}
+                    <div class="empty-state">No institutional notifications yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="kb-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('hospital.appointments') }}" class="btn btn-outline-primary rounded-pill">Review Appointment Requests</a>
+                    <a href="{{ url_for('hospital.inventory') }}" class="btn btn-outline-success rounded-pill">Manage Vaccine Batches &amp; Ledger</a>
+                    <a href="{{ url_for('hospital.staff') }}" class="btn btn-outline-info rounded-pill">Manage Linked Doctors</a>
+                    <a href="{{ url_for('hospital.subscription') }}" class="btn btn-outline-dark rounded-pill">Manage Subscription &amp; Invoices</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

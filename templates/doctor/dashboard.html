@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard — KidBloom{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="kb-hero mb-4" data-aos="fade-down">
+    <div><span class="badge bg-light text-primary rounded-pill">Clinical Workspace</span><h2 class="fw-bold mt-2 mb-1">Welcome, Dr. {{ current_user.name }}</h2><p class="mb-0 text-white-50">Manage vaccinations, rescheduling, children and personalized recommendations.</p></div>
+    <a href="{{ url_for('doctor.recommendations') }}" class="btn btn-light rounded-pill fw-bold"><i class="fas fa-notes-medical me-1"></i> Recommendations</a>
+  </div>
+  <div class="row g-3 mb-4 doctor-dashboard-stats">
+    {% for label,value,icon,cls in [
+      ('Total Children',total_children,'fa-child','bg-gradient-blue'),('Total Parents',total_parents,'fa-users','bg-gradient-purple'),
+      ('Completed',completed_count,'fa-shield-heart','bg-gradient-green'),
+      ('Missed',missed_count,'fa-triangle-exclamation','bg-gradient-coral'),('Pending Vaccine Approvals',pending_approvals_count,'fa-clipboard-check','bg-gradient-yellow'),
+      ('Pending Reschedules',pending_reschedules_count,'fa-calendar-days','bg-gradient-purple'),('Recommendations Issued',recommendations_count,'fa-notes-medical','bg-gradient-blue')
+    ] %}
+    <div class="col-6 col-md-3" data-aos="fade-up"><div class="stat-card doctor-stat-card {{ cls }} h-100{% if label == 'Missed' %} status-missed{% endif %}"><i class="fas {{ icon }} fs-2 opacity-50 float-end"></i><small class="fw-bold text-uppercase">{{ label }}</small><h2 class="fw-bold mt-2 mb-0">{{ value }}</h2></div></div>
+    {% endfor %}
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="kb-card p-4" data-aos="fade-right">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0"><i class="fas fa-syringe text-primary me-2"></i>Recent Vaccination Activity</h5><a href="{{ url_for('doctor.approvals') }}" class="btn btn-sm btn-outline-primary rounded-pill">Open Approvals</a></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Child</th><th>Vaccine</th><th>Date</th><th>Status</th></tr></thead><tbody>
+        {% for r in recent_records %}<tr><td><b>{{ r.child.name }}</b><div class="small text-muted">KB-{{ '%05d'|format(r.child.id) }}</div></td><td>{{ r.vaccine.name }}</td><td>{{ r.due_date.strftime('%d %b %Y') }}</td><td><span class="badge badge-status-{{ 'completed' if r.status=='Completed' else 'missed' if r.status=='Missed' else 'pending' if r.status=='Pending Approval' else 'upcoming' }}">{{ r.status }}</span></td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-4">No vaccination activity yet.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    </div>
+    <div class="col-lg-4"><div class="kb-card p-4 h-100" data-aos="fade-left"><h5 class="fw-bold">Doctor Tools</h5><div class="d-grid gap-2 mt-3">
+      <a class="btn btn-outline-primary rounded-pill" href="{{ url_for('doctor.children') }}"><i class="fas fa-child me-2"></i>Search Children</a>
+      <a class="btn btn-outline-warning rounded-pill" href="{{ url_for('doctor.reschedule_requests') }}"><i class="fas fa-calendar-days me-2"></i>Reschedule Requests</a>
+      <a class="btn btn-outline-success rounded-pill" href="{{ url_for('doctor.approvals') }}"><i class="fas fa-check-double me-2"></i>Vaccination Approvals</a>
+      <a class="btn btn-outline-info rounded-pill" href="{{ url_for('doctor.recommendations') }}"><i class="fas fa-heart-pulse me-2"></i>Diet & Medical Plans</a>
+    </div></div></div>
+  </div>
+</div>
+{% endblock %}

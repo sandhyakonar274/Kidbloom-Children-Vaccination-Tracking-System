@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Children — Doctor Portal{% endblock %}
+{% block content %}<div class="container py-4">
+<div class="d-flex justify-content-between align-items-center mb-4"><div><span class="badge bg-primary-subtle text-primary rounded-pill">Patient Directory</span><h2 class="fw-bold mt-2">Children</h2></div></div>
+<form class="kb-card p-3 mb-4" method="get"><div class="input-group"><input name="search" value="{{ query }}" class="form-control form-control-modern" placeholder="Search child name, parent name or child ID"><button class="btn btn-kidbloom">Search</button></div></form>
+<div class="row g-3">{% for child in children %}<div class="col-md-6 col-xl-4"><div class="kb-card p-4 h-100"><div class="d-flex justify-content-between"><div><h5 class="fw-bold mb-1">{{ child.name }}</h5><div class="small text-muted">KB-{{ '%05d'|format(child.id) }} · {{ child.gender }}</div></div><span class="badge bg-info-subtle text-info">{{ child.age_display }}</span></div><hr><p class="small mb-1"><b>Parent:</b> {{ child.parent.name }}</p><p class="small mb-3"><b>Birth hospital:</b> {{ child.birth_hospital }}</p><a href="{{ url_for('doctor.child_records', child_id=child.id) }}" class="btn btn-outline-primary rounded-pill w-100">View Child Records</a></div></div>{% else %}<div class="col-12"><div class="empty-state">No children found.</div></div>{% endfor %}</div>
+</div>{% endblock %}

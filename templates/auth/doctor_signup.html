@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Sign Up — KidBloom Healthcare{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+```
+<div class="row justify-content-center">
+
+    <div class="col-lg-7 col-md-9">
+
+        <div
+            class="glass-card p-4 p-md-5 rounded-5 border-0 shadow-lg bg-white"
+            data-aos="zoom-in"
+        >
+
+            <!-- Header -->
+            <div class="text-center mb-4">
+
+                <div
+                    class="icon-shape bg-gradient-green text-white rounded-circle p-3 d-inline-block mb-3 shadow"
+                >
+                    <i class="fas fa-user-md fs-2"></i>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-2">
+                    Doctor Registration
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    Create your official KidBloom medical officer account.
+                </p>
+
+            </div>
+
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }} border-0 rounded-4 shadow-sm">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+            {% endwith %}
+
+
+            <!-- Registration Form -->
+            <form method="POST">
+
+                <!-- Personal Information -->
+                <div class="mb-4">
+
+                    <h6 class="fw-bold text-success mb-3">
+                        <i class="fas fa-user me-2"></i>
+                        Personal Information
+                    </h6>
+
+                    <div class="row">
+
+                        <!-- Name -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Full Name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control form-control-modern"
+                                placeholder="Dr. Your Name"
+                                required
+                                value="{{ form_data.get('name', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+
+                        <!-- Email -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Official Email
+                            </label>
+
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control form-control-modern"
+                                placeholder="doctor@example.com"
+                                required
+                                value="{{ form_data.get('email', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+
+                        <!-- Phone -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Phone Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                name="phone"
+                                class="form-control form-control-modern"
+                                placeholder="9822011223"
+                                maxlength="10"
+                                minlength="10"
+                                pattern="[6-9][0-9]{9}"
+                                title="Enter a valid 10-digit Indian mobile number"
+                                inputmode="numeric"
+                                required
+                                value="{{ form_data.get('phone', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+
+                        <!-- Registration ID -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Medical Registration ID
+                            </label>
+
+                            <input
+                                type="text"
+                                name="registration_id"
+                                class="form-control form-control-modern"
+                                placeholder="Registration ID"
+                                required
+                                value="{{ form_data.get('registration_id', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Professional Information -->
+                <div class="mb-4">
+
+                    <h6 class="fw-bold text-success mb-3">
+                        <i class="fas fa-hospital-user me-2"></i>
+                        Professional Information
+                    </h6>
+
+                    <div class="row">
+
+                        <!-- Hospital -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Hospital Name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="hospital_name"
+                                class="form-control form-control-modern"
+                                placeholder="Hospital / Healthcare Centre"
+                                required
+                                value="{{ form_data.get('hospital_name', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+
+                        <!-- Specialization -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Specialization
+                            </label>
+
+                            <select
+                                name="specialization"
+                                class="form-select form-control-modern"
+                                required
+                            >
+
+                                <option value="">
+                                    Select specialization
+                                </option>
+
+                                <option value="Pediatrician">
+                                    Pediatrician
+                                </option>
+
+                                <option value="General Physician">
+                                    General Physician
+                                </option>
+
+                                <option value="Medical Officer">
+                                    Medical Officer
+                                </option>
+
+                                <option value="Other">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Hospital Location -->
+                        <div class="col-12 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Hospital Location
+                            </label>
+
+                            <input
+                                type="text"
+                                name="hospital_location"
+                                class="form-control form-control-modern"
+                                placeholder="Hospital address / location"
+                                required
+                                value="{{ form_data.get('hospital_location', '') if form_data else '' }}"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Account Security -->
+                <div class="mb-4">
+
+                    <h6 class="fw-bold text-success mb-3">
+                        <i class="fas fa-lock me-2"></i>
+                        Account Security
+                    </h6>
+
+                    <div class="row">
+
+                        <!-- Password -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Password
+                            </label>
+
+                            <input
+                                type="password"
+                                name="password"
+                                class="form-control form-control-modern"
+                                placeholder="Minimum 8 characters"
+                                minlength="8"
+                                required
+                                autocomplete="new-password"
+                            >
+
+                        </div>
+
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold small text-muted">
+                                Confirm Password
+                            </label>
+
+                            <input
+                                type="password"
+                                name="confirm_password"
+                                class="form-control form-control-modern"
+                                placeholder="Re-enter password"
+                                minlength="8"
+                                required
+                                autocomplete="new-password"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Security Notice -->
+                <div class="alert alert-success border-0 rounded-4 small mb-4">
+
+                    <i class="fas fa-shield-alt me-2"></i>
+
+                    Your password is securely encrypted and your doctor
+                    account can only be accessed using your registered
+                    credentials.
+
+                </div>
+
+
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="btn btn-doctor-action rounded-pill w-100 py-3 fw-bold fs-6"
+                >
+
+                    <i class="fas fa-user-plus me-2"></i>
+
+                    Create Doctor Account
+
+                </button>
+
+            </form>
+
+
+            <!-- Login Link -->
+            <div class="text-center mt-4">
+
+                <p class="text-muted small mb-2">
+                    Already have a doctor account?
+                </p>
+
+                <a
+                    href="{{ url_for('auth.doctor_login') }}"
+                    class="text-success fw-bold text-decoration-none"
+                >
+
+                    <i class="fas fa-sign-in-alt me-1"></i>
+                    Login to Doctor Portal
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}About KidBloom – Rural Child Immunization Tracking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-6">
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-3">Our Mission</span>
+      <h1 class="fw-bold mb-4">Empowering Rural Healthcare & Protecting Every Child</h1>
+      <p class="lead text-muted">
+        <strong>KidBloom</strong> was created with a singular focus: ensuring that no child in rural or suburban communities misses a life-saving vaccine due to lack of reminders, scheduling complexity, or record loss.
+      </p>
+      <p class="text-secondary">
+        By bridging the gap between parents, government Primary Health Centres (PHCs), community health workers (ASHAs/ANMs), and private pediatric clinics, KidBloom offers a unified, colorful, and accessible platform.
+      </p>
+    </div>
+    <div class="col-lg-6">
+      <div class="kb-card p-4 shadow-lg border-0 bg-white">
+        <h4 class="fw-bold text-primary mb-3"><i class="fa-solid fa-medal me-2 text-warning"></i> Core Guiding Principles</h4>
+        <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+          <li class="d-flex align-items-start gap-3">
+            <div class="kb-stat-icon blue flex-shrink-0" style="width: 42px; height: 42px; font-size: 1.1rem;"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div>
+              <strong class="d-block">Zero Vaccine Misses</strong>
+              <small class="text-muted">Automated 7-day and 1-day SMS alerts sent straight to rural parents' mobile phones.</small>
+            </div>
+          </li>
+          <li class="d-flex align-items-start gap-3">
+            <div class="kb-stat-icon green flex-shrink-0" style="width: 42px; height: 42px; font-size: 1.1rem;"><i class="fa-solid fa-temperature-arrow-down"></i></div>
+            <div>
+              <strong class="d-block">Cold Chain & Stock Integrity</strong>
+              <small class="text-muted">Real-time inventory tracking ensuring health centers never run dry of critical doses.</small>
+            </div>
+          </li>
+          <li class="d-flex align-items-start gap-3">
+            <div class="kb-stat-icon purple flex-shrink-0" style="width: 42px; height: 42px; font-size: 1.1rem;"><i class="fa-solid fa-qrcode"></i></div>
+            <div>
+              <strong class="d-block">Digital Tamper-Proof Health Card</strong>
+              <small class="text-muted">Instant verification for Anganwadis, schools, and hospitals with secure QR technology.</small>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

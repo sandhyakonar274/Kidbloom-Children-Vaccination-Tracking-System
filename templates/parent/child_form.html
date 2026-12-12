@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Child Details' if child else 'Add New Child' }} – KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="kb-card p-4 p-md-5 shadow-lg bg-white border-0">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="kb-brand-icon" style="width: 48px; height: 48px; font-size: 1.3rem;">
+            <i class="fa-solid fa-child"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0 text-dark">{{ 'Edit Child Details' if child else 'Register a New Child' }}</h3>
+            <small class="text-muted">{{ 'Update your child\'s profile and health information' if child else 'Generate official vaccination schedule for your newborn or toddler' }}</small>
+          </div>
+        </div>
+
+        {% if child %}
+          <!-- Prominent Recalculation Notice for DOB Edit -->
+          <div class="alert alert-info py-3 rounded-4 shadow-sm border-0 d-flex gap-3 mb-4">
+            <i class="fa-solid fa-arrows-rotate fs-3 text-info flex-shrink-0"></i>
+            <div class="small">
+              <strong class="d-block mb-1">Important Date of Birth (DOB) Update Rule:</strong>
+              If you correct or update your child's Date of Birth, the KidBloom clinical engine will automatically recalculate all upcoming and pending immunization due dates based on official UIP intervals. 
+              <strong>Completed vaccination records will be preserved safely.</strong>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('parent.edit_child', child_id=child.id) if child else url_for('parent.add_child') }}">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Child Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control py-2" value="{{ child.full_name if child else '' }}" placeholder="e.g. Aarav Patel" required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
+              <select name="gender" class="form-select py-2" required>
+                <option value="Male" {{ 'selected' if child and child.gender == 'Male' else '' }}>Male 👦</option>
+                <option value="Female" {{ 'selected' if child and child.gender == 'Female' else '' }}>Female 👧</option>
+                <option value="Other" {{ 'selected' if child and child.gender == 'Other' else '' }}>Other 👶</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+              <input type="date" name="date_of_birth" class="form-control py-2" value="{{ child.date_of_birth.strftime('%Y-%m-%d') if child else '' }}" required>
+              <div class="form-text small">Used to calculate exact vaccination schedule.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Blood Group</label>
+              <select name="blood_group" class="form-select py-2">
+                <option value="">-- Select --</option>
+                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                  <option value="{{ bg }}" {{ 'selected' if child and child.blood_group == bg else '' }}>{{ bg }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Birth Weight (kg)</label>
+              <input type="number" step="0.01" name="birth_weight" class="form-control py-2" value="{{ child.birth_weight if child else '' }}" placeholder="e.g. 3.2">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Medical / Birth Notes (Optional)</label>
+              <textarea name="notes" class="form-control" rows="3" placeholder="e.g. Delivered at Primary Health Centre; any known allergies...">{{ child.notes if child else '' }}</textarea>
+            </div>
+
+            <div class="col-12 mt-4 d-flex gap-3">
+              <button type="submit" class="btn btn-kb-primary btn-lg flex-grow-1 shadow">
+                <i class="fa-solid fa-floppy-disk me-2"></i> {{ 'Save & Recalculate Schedule' if child else 'Register Child & Generate Schedule' }}
+              </button>
+              <a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                Cancel
+              </a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

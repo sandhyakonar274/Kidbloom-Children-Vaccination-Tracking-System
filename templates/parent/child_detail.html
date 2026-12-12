@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.full_name }} – Immunization Record | KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Child Header Profile Banner -->
+  <div class="kb-card p-4 mb-4 bg-white shadow-sm">
+    <div class="row align-items-center g-3">
+      <div class="col-md-auto text-center">
+        <div class="child-avatar {{ 'boy' if child.gender == 'Male' else ('girl' if child.gender == 'Female' else 'other') }} mx-auto">
+          {{ '👦' if child.gender == 'Male' else ('👧' if child.gender == 'Female' else '👶') }}
+        </div>
+      </div>
+      <div class="col-md">
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <h2 class="fw-bold text-dark mb-0">{{ child.full_name }}</h2>
+          <span class="badge bg-primary px-3 py-1">{{ child.child_code }}</span>
+          <span class="badge-status completed"><i class="fa-solid fa-heart-circle-check"></i> Registered</span>
+        </div>
+        <div class="row g-2 text-secondary small mt-1">
+          <div class="col-sm-4"><i class="fa-solid fa-cake-candles text-primary me-1"></i> <strong>DOB:</strong> {{ child.date_of_birth.strftime('%d-%m-%Y') }} ({{ child.age_display }})</div>
+          <div class="col-sm-4"><i class="fa-solid fa-venus-mars text-primary me-1"></i> <strong>Gender:</strong> {{ child.gender }}</div>
+          <div class="col-sm-4"><i class="fa-solid fa-droplet text-danger me-1"></i> <strong>Blood Group:</strong> {{ child.blood_group or 'N/A' }}</div>
+          <div class="col-sm-4"><i class="fa-solid fa-weight-scale text-success me-1"></i> <strong>Birth Weight:</strong> {{ child.birth_weight }} kg</div>
+          <div class="col-sm-4"><i class="fa-solid fa-user-shield text-info me-1"></i> <strong>Parent:</strong> {{ child.parent.full_name }}</div>
+          <div class="col-sm-4"><i class="fa-solid fa-location-dot text-danger me-1"></i> <strong>Village:</strong> {{ child.parent.village or child.parent.address }}</div>
+        </div>
+      </div>
+      <div class="col-md-auto text-md-end d-flex flex-md-column gap-2">
+        <a href="{{ url_for('parent.edit_child', child_id=child.id) }}" class="btn btn-outline-primary btn-sm rounded-pill">
+          <i class="fa-solid fa-pen-to-square me-1"></i> Edit Profile
+        </a>
+        <a href="{{ url_for('parent.qr_card', child_id=child.id) }}" class="btn btn-kb-primary btn-sm rounded-pill">
+          <i class="fa-solid fa-qrcode me-1"></i> Digital QR Card
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vaccination Protection Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="kb-stat-card green h-100">
+        <div class="small fw-semibold text-success">Completed</div>
+        <div class="kb-stat-number">{{ child.vaccination_stats.completed }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kb-stat-card blue h-100">
+        <div class="small fw-semibold text-primary">Pending / Due</div>
+        <div class="kb-stat-number">{{ child.vaccination_stats.pending }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kb-stat-card red h-100">
+        <div class="small fw-semibold text-danger">Missed</div>
+        <div class="kb-stat-number">{{ child.vaccination_stats.missed }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kb-stat-card purple h-100">
+        <div class="small fw-semibold text-purple">Rescheduled</div>
+        <div class="kb-stat-number">{{ child.vaccination_stats.rescheduled }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Tabs -->
+  <div class="kb-card">
+    <div class="card-header bg-white border-bottom p-3">
+      <ul class="nav nav-pills card-header-pills" id="childTab" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active fw-bold" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#scheduleTabPane" type="button">
+            <i class="fa-solid fa-timeline me-1"></i> Immunization Schedule ({{ schedules|length }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" id="records-tab" data-bs-toggle="tab" data-bs-target="#recordsTabPane" type="button">
+            <i class="fa-solid fa-circle-check text-success me-1"></i> Administered History ({{ completed_records|length }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" id="appointments-tab" data-bs-toggle="tab" data-bs-target="#appointmentsTabPane" type="button">
+            <i class="fa-solid fa-calendar-check text-info me-1"></i> Appointments ({{ appointments|length }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" id="reschedules-tab" data-bs-toggle="tab" data-bs-target="#reschedulesTabPane" type="button">
+            <i class="fa-solid fa-clock-rotate-left text-warning me-1"></i> Reschedule Requests ({{ rescheduling_requests|length }})
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="kb-card-body p-0">
+      <div class="tab-content" id="childTabContent">
+        
+        <!-- Tab 1: Full Schedule -->
+        <div class="tab-pane fade show active p-3" id="scheduleTabPane">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Stage</th>
+                  <th>Vaccine & Dose</th>
+                  <th>Target Disease</th>
+                  <th>Original Due</th>
+                  <th>Current Due Date</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in schedules %}
+                  <tr>
+                    <td class="fw-bold small">
+                      {% if item.vaccine.recommended_age_weeks == 0 %}
+                        <span class="badge bg-secondary">Birth</span>
+                      {% elif item.vaccine.recommended_age_weeks < 52 %}
+                        <span class="badge bg-primary">{{ item.vaccine.recommended_age_weeks }} Wks</span>
+                      {% else %}
+                        <span class="badge bg-purple" style="background-color: #C7B8E8;">{{ (item.vaccine.recommended_age_weeks / 52)|round(1) }} Yrs</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <strong class="text-primary d-block">{{ item.vaccine.name }}</strong>
+                      <span class="small text-muted">Dose {{ item.dose_number }} of {{ item.vaccine.total_doses }} ({{ item.vaccine.code }})</span>
+                    </td>
+                    <td class="small text-secondary">{{ item.vaccine.target_disease }}</td>
+                    <td class="small">{{ item.original_due_date.strftime('%d-%m-%Y') }}</td>
+                    <td><strong class="text-dark">{{ item.revised_due_date.strftime('%d-%m-%Y') }}</strong></td>
+                    <td>
+                      {% if item.status == 'Completed' %}
+                        <span class="badge-status completed"><i class="fa-solid fa-check"></i> Vaccinated</span>
+                      {% elif item.status == 'Missed' %}
+                        <span class="badge-status missed"><i class="fa-solid fa-triangle-exclamation"></i> Missed</span>
+                      {% elif item.status == 'Rescheduled' %}
+                        <span class="badge-status rescheduled"><i class="fa-solid fa-calendar-check"></i> Rescheduled</span>
+                      {% elif item.status == 'Reschedule_Requested' %}
+                        <span class="badge-status reschedule-requested"><i class="fa-solid fa-hourglass"></i> Doctor Review</span>
+                      {% else %}
+                        <span class="badge-status pending"><i class="fa-solid fa-hourglass-start"></i> Pending</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      {% if item.status != 'Completed' %}
+                        <a href="{{ url_for('parent.book_appointment', child_id=child.id, vaccine_id=item.vaccine_id) }}" class="btn btn-sm btn-outline-primary me-1" title="Book Appointment">
+                          <i class="fa-solid fa-calendar-plus"></i> Book
+                        </a>
+                        <a href="{{ url_for('parent.reschedule_vaccine', schedule_id=item.id) }}" class="btn btn-sm btn-outline-warning" title="Reschedule (3-Month Allowed Window)">
+                          <i class="fa-solid fa-calendar-days"></i> Reschedule
+                        </a>
+                      {% else %}
+                        <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check"></i> Protected</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Administered Records -->
+        <div class="tab-pane fade p-3" id="recordsTabPane">
+          {% if completed_records %}
+            <div class="table-responsive">
+              <table class="table table-bordered align-middle small mb-0">
+                <thead class="table-success">
+                  <tr>
+                    <th>Vaccine</th>
+                    <th>Dose</th>
+                    <th>Date Administered</th>
+                    <th>Batch No.</th>
+                    <th>Health Center</th>
+                    <th>Doctor</th>
+                    <th>Adverse Reaction</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for rec in completed_records %}
+                    <tr>
+                      <td class="fw-bold text-primary">{{ rec.vaccine.name }}</td>
+                      <td>Dose {{ rec.schedule.dose_number }}</td>
+                      <td><strong>{{ rec.administration_date.strftime('%d-%m-%Y') }}</strong></td>
+                      <td><code>{{ rec.batch_number }}</code></td>
+                      <td>{{ rec.hospital.name }} ({{ rec.hospital.type }})</td>
+                      <td>Dr. {{ rec.doctor.full_name }}</td>
+                      <td>{{ rec.adverse_reaction or 'None' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted small">No administered doses recorded yet.</div>
+          {% endif %}
+        </div>
+
+        <!-- Tab 3: Appointments -->
+        <div class="tab-pane fade p-3" id="appointmentsTabPane">
+          {% if appointments %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Vaccine</th>
+                    <th>Hospital / PHC</th>
+                    <th>Doctor</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for appt in appointments %}
+                    <tr>
+                      <td class="fw-bold">{{ appt.vaccine.name }}</td>
+                      <td>{{ appt.hospital.name }}</td>
+                      <td>Dr. {{ appt.doctor.full_name }}</td>
+                      <td><strong>{{ appt.appointment_date.strftime('%d-%m-%Y') }} at {{ appt.appointment_time }}</strong></td>
+                      <td><span class="badge bg-primary">{{ appt.status }}</span></td>
+                      <td class="text-muted">{{ appt.booking_notes or 'None' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted small">No appointments booked for this child yet.</div>
+          {% endif %}
+        </div>
+
+        <!-- Tab 4: Rescheduling Requests -->
+        <div class="tab-pane fade p-3" id="reschedulesTabPane">
+          {% if rescheduling_requests %}
+            <div class="table-responsive">
+              <table class="table table-bordered align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Vaccine</th>
+                    <th>Original Date</th>
+                    <th>Requested Date</th>
+                    <th>Reason</th>
+                    <th>Approval Status</th>
+                    <th>Doctor Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in rescheduling_requests %}
+                    <tr>
+                      <td class="fw-bold">{{ req.schedule.vaccine.name }}</td>
+                      <td>{{ req.original_date.strftime('%d-%m-%Y') }}</td>
+                      <td><strong class="text-primary">{{ req.requested_date.strftime('%d-%m-%Y') }}</strong></td>
+                      <td>{{ req.reason }}</td>
+                      <td>
+                        {% if req.status == 'Approved' %}
+                          <span class="badge bg-success">Approved</span>
+                        {% elif req.status == 'Rejected' %}
+                          <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">Pending Doctor Approval</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-muted">{{ req.doctor_remarks or 'Awaiting review' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted small">No rescheduling requests submitted.</div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

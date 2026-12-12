@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Security & Clinical Audit Logs — Admin — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="fw-bold text-dark mb-1"><i class="fas fa-history text-primary me-2"></i> Immutable Audit Trail</h2>
+                <p class="text-muted small mb-0">Tracks authentication, clinical vaccine verifications, rescheduling decisions, QR rotations, and admin changes.</p>
+            </div>
+            <form method="GET" class="d-flex gap-2">
+                <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All Roles</option>
+                    <option value="parent" {% if role_filter == 'parent' %}selected{% endif %}>Parent</option>
+                    <option value="doctor" {% if role_filter == 'doctor' %}selected{% endif %}>Doctor</option>
+                    <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="anonymous" {% if role_filter == 'anonymous' %}selected{% endif %}>Anonymous</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Timestamp (UTC)</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="text-nowrap">{{ log.created_at.strftime('%d %b %Y %H:%M:%S') }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ log.actor_role }}</span>
+                            {% if log.actor_email %}<div class="text-muted">{{ log.actor_email }}</div>{% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ log.action }}</td>
+                        <td>{{ log.target_type or '-' }}{% if log.target_id %} #{{ log.target_id }}{% endif %}</td>
+                        <td class="text-muted">{{ log.details or '-' }}</td>
+                        <td class="text-muted">{{ log.ip_address or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-state">No audit logs recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

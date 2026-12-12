@@ -1,0 +1,548 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Dashboard — KidBloom{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Welcome Bar -->
+    <div class="glass-card p-4 rounded-4 mb-4 border-0 bg-white" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-primary rounded-pill px-3 py-1 mb-2"><i class="fas fa-home me-1"></i> Parent Control Center</span>
+                <h2 class="fw-bold text-dark mb-1">Welcome, {{ current_user.name }}!</h2>
+                <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt text-danger me-1"></i> {{ current_user.village }}, {{ current_user.district }}, {{ current_user.state }} - {{ current_user.pincode }}</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex flex-wrap gap-2 justify-content-md-end">
+                <a href="{{ url_for('parent.notifications') }}" class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="fas fa-bell me-1"></i> Alerts
+                    {% if unread_count and unread_count > 0 %}
+                        <span class="badge bg-danger rounded-pill ms-1">{{ unread_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('parent.add_child') }}" class="btn btn-kidbloom btn-sm">
+                    <i class="fas fa-plus-circle me-1"></i> Add Child
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="fas fa-hospital text-primary me-2"></i>
+                    Find Verified Hospitals &amp; Vaccine Stock
+                </h5>
+
+                <p class="text-muted mb-0 small">
+                    Search verified hospitals and vaccination centres by city, locality, PIN code, or name.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input
+                    type="text"
+                    id="nearbyQueryInput"
+                    class="form-control form-control-modern"
+                    style="min-width: 220px;"
+                    placeholder="City, area, PIN or hospital...">
+                <button
+                    type="button"
+                    class="btn btn-kidbloom rounded-pill px-4 text-nowrap"
+                    id="findNearbyBtn"
+                    onclick="findNearbyHospitals()">
+                    <i class="fas fa-search me-2"></i>
+                    Show Hospitals
+                </button>
+            </div>
+
+        </div>
+
+        <div id="locationMessage" class="mt-3"></div>
+
+        <div id="nearbyHospitals" class="mt-4"></div>
+
+    </div>
+</div>
+
+<script>
+
+function findNearbyHospitals() {
+
+    const button = document.getElementById('findNearbyBtn');
+    const message = document.getElementById('locationMessage');
+    const query = (document.getElementById('nearbyQueryInput')?.value || '').trim();
+
+    button.disabled = true;
+
+    button.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Loading hospitals...
+    `;
+
+    message.innerHTML = '';
+
+    fetch(`/parent/nearby-hospitals?q=${encodeURIComponent(query)}`)
+    .then(response => response.json())
+    .then(data => {
+
+        button.disabled = false;
+
+        button.innerHTML = `
+            <i class="fas fa-search me-2"></i>
+            Show Hospitals
+        `;
+
+        if (data.status !== 'success') {
+            message.innerHTML = `
+                <div class="alert alert-danger rounded-4">
+                    ${data.message}
+                </div>
+            `;
+            return;
+        }
+
+        message.innerHTML = `
+            <div class="alert alert-success rounded-4">
+                <i class="fas fa-check-circle me-2"></i>
+                Showing ${data.hospitals.length} verified hospital(s).
+            </div>
+        `;
+
+        displayNearbyHospitals(data.hospitals);
+
+    })
+    .catch(error => {
+
+        console.error(error);
+
+        button.disabled = false;
+
+        button.innerHTML = `
+            <i class="fas fa-search me-2"></i>
+            Try Again
+        `;
+
+        message.innerHTML = `
+            <div class="alert alert-danger rounded-4">
+                Unable to load verified hospitals right now. Please try again.
+            </div>
+        `;
+
+    });
+}
+
+
+function displayNearbyHospitals(hospitals) {
+
+    const container = document.getElementById('nearbyHospitals');
+
+    if (!hospitals || hospitals.length === 0) {
+        container.innerHTML = `
+            <div class="alert alert-warning rounded-4">
+                <i class="fas fa-hospital me-2"></i>
+                No hospitals were found near your current location.
+            </div>
+        `;
+        return;
+    }
+
+    let html = `
+        <h5 class="fw-bold mb-3">
+            <i class="fas fa-hospital text-primary me-2"></i>
+            Nearby Healthcare Centres
+        </h5>
+    `;
+
+    hospitals.forEach(hospital => {
+
+        let vaccineHTML = '';
+
+        if (hospital.vaccines && hospital.vaccines.length > 0) {
+
+            vaccineHTML = `
+                <div class="mt-4 pt-3 border-top">
+
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-syringe text-success me-2"></i>
+                        Vaccine Availability
+                    </h6>
+
+                    <div class="row g-2">
+            `;
+
+            hospital.vaccines.forEach(vaccine => {
+
+                if (vaccine.available) {
+
+                    vaccineHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 rounded-3 border bg-light">
+
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+
+                                    <div>
+                                        <div class="fw-bold">
+                                            ${vaccine.name}
+                                        </div>
+
+                                        <small class="text-muted">
+                                            ${vaccine.dose || ''}
+                                        </small>
+                                    </div>
+
+                                    <span class="badge bg-success rounded-pill">
+                                        Available
+                                    </span>
+
+                                </div>
+
+                                <div class="small text-success fw-bold mt-2">
+                                    <i class="fas fa-boxes-stacked me-1"></i>
+                                    ${vaccine.stock_quantity} verified doses
+                                </div>
+
+                                <div class="small text-muted mt-1">
+                                    Updated: ${vaccine.last_updated || 'Not recorded'}
+                                </div>
+
+                            </div>
+                        </div>
+                    `;
+
+                } else {
+
+                    vaccineHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 rounded-3 border bg-light">
+
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+
+                                    <div>
+                                        <div class="fw-bold">
+                                            ${vaccine.name}
+                                        </div>
+
+                                        <small class="text-muted">
+                                            ${vaccine.dose || ''}
+                                        </small>
+                                    </div>
+
+                                    <span class="badge bg-warning text-dark rounded-pill">
+                                        ${vaccine.status_label || 'Unavailable'}
+                                    </span>
+
+                                </div>
+
+                                <div class="small text-muted mt-2">
+                                    Updated: ${vaccine.last_updated || 'Not recorded'}
+                                </div>
+
+                            </div>
+                        </div>
+                    `;
+                }
+
+            });
+
+            vaccineHTML += `
+                    </div>
+                </div>
+            `;
+
+        } else {
+
+            vaccineHTML = `
+                <div class="mt-4 pt-3 border-top">
+
+                    <div class="alert alert-light border rounded-3 mb-0">
+                        <i class="fas fa-info-circle text-muted me-2"></i>
+                        Vaccine availability has not been recorded for this hospital.
+                    </div>
+
+                </div>
+            `;
+        }
+
+
+        html += `
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+                <div class="card-body p-4">
+
+                    <!-- Hospital Header -->
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+
+                        <div>
+
+                            <h4 class="fw-bold mb-1">
+                                <i class="fas fa-hospital text-primary me-2"></i>
+                                ${hospital.name}
+                            </h4>
+
+                            <p class="text-muted mb-2">
+                                ${hospital.location}${hospital.city || hospital.village ? `, ${hospital.city || hospital.village}` : ''}${hospital.pincode ? ` - ${hospital.pincode}` : ''}
+                            </p>
+
+                            <span class="badge bg-success-subtle text-success rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i>
+                                ${hospital.verification_status}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Hospital Details -->
+                    <div class="mt-3 small text-muted">
+
+                        <div class="mb-1">
+                            <i class="fas fa-building me-2"></i>
+                            ${hospital.hospital_type}
+                        </div>
+
+                        <div class="mb-1">
+                            <i class="fas fa-phone me-2"></i>
+                            ${hospital.contact_number || 'Contact unavailable'}
+                        </div>
+
+                        <div>
+                            <i class="fas fa-clock me-2"></i>
+                            ${hospital.timings || 'Timings unavailable'}
+                        </div>
+
+                    </div>
+
+
+                    <!-- Vaccine Availability -->
+                    ${vaccineHTML}
+
+                </div>
+
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+</script>
+    {% if not children %}
+        <div class="glass-card p-5 text-center rounded-4 border-0 shadow-sm" data-aos="zoom-in">
+            <i class="fas fa-baby display-1 text-primary mb-3"></i>
+            <h3 class="fw-bold">No Children Registered Yet</h3>
+            <p class="text-muted mb-4">Please add your child's birth details to start auto-tracking their immunization schedule.</p>
+            <a href="{{ url_for('parent.add_child') }}" class="btn btn-kidbloom btn-lg px-5">
+                <i class="fas fa-baby me-2"></i> Add Child Profile
+            </a>
+        </div>
+    {% else %}
+
+        <!-- Child Selector Tabs -->
+        <div class="d-flex flex-wrap gap-2 mb-4" data-aos="fade-right">
+            {% for c in children %}
+                <a href="{{ url_for('parent.dashboard', child_id=c.id) }}" 
+                   class="btn rounded-pill px-4 py-2 font-weight-bold shadow-sm {% if selected_child and selected_child.id == c.id %}btn-primary{% else %}btn-white bg-white text-dark border{% endif %}">
+                    <i class="fas fa-child me-2"></i> {{ c.name }} ({{ c.age_display }})
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if selected_child %}
+        <!-- Child Summary Banner -->
+        <div class="row g-4 mb-4">
+            <!-- Widgets Row -->
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card bg-gradient-blue shadow-sm">
+                    <i class="fas fa-calendar-check display-4 opacity-50 position-absolute end-0 bottom-0 mb-2 me-3"></i>
+                    <small class="text-uppercase fw-bold opacity-75">Next Vaccine Date</small>
+                    <h4 class="fw-bold mt-2 mb-0">
+                        {% if next_vaccine %}
+                            {{ next_vaccine.due_date.strftime('%d %b %Y') }}
+                        {% else %}
+                            All Complete!
+                        {% endif %}
+                    </h4>
+                    <span class="small">{% if next_vaccine %}{{ next_vaccine.vaccine.name }}{% else %}Up to date{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card bg-gradient-green shadow-sm">
+                    <i class="fas fa-shield-alt display-4 opacity-50 position-absolute end-0 bottom-0 mb-2 me-3"></i>
+                    <small class="text-uppercase fw-bold opacity-75">Completed Vaccines</small>
+                    <h2 class="fw-bold mt-2 mb-0">{{ total_completed }}</h2>
+                    <span class="small">Protected against diseases</span>
+                </div>
+            </div>
+
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card bg-gradient-coral shadow-sm">
+                    <i class="fas fa-exclamation-triangle display-4 opacity-50 position-absolute end-0 bottom-0 mb-2 me-3"></i>
+                    <small class="text-uppercase fw-bold opacity-75">Missed Vaccines</small>
+                    <h2 class="fw-bold mt-2 mb-0">{{ total_missed }}</h2>
+                    <span class="small">Requires rescheduling</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="row g-4">
+            <!-- Left Chart & Child Quick Card -->
+            <div class="col-lg-5" data-aos="fade-right">
+                <div class="glass-card p-4 rounded-4 border-0 shadow-sm mb-4 bg-white">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="avatar bg-primary text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-child fs-2"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0">{{ selected_child.name }}</h4>
+                            <span class="badge bg-light text-dark border">DOB: {{ selected_child.dob.strftime('%d-%b-%Y') }}</span>
+                            <span class="badge bg-info text-white">{{ selected_child.gender }}</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center g-2 small mb-3">
+                        <div class="col-4">
+                            <div class="p-2 bg-light rounded-3 border">
+                                <b>Blood:</b> {{ selected_child.blood_group }}
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-light rounded-3 border">
+                                <b>Weight:</b> {{ selected_child.birth_weight }} kg
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-light rounded-3 border">
+                                <b>Height:</b> {{ selected_child.birth_height }} cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('parent.book_appointment', child_id=selected_child.id) }}" class="btn btn-kidbloom rounded-pill btn-sm fw-bold">
+                            <i class="fas fa-calendar-plus me-1"></i> Book Vaccination Appointment
+                        </a>
+                        <a href="{{ url_for('parent.schedule', child_id=selected_child.id) }}" class="btn btn-primary rounded-pill btn-sm fw-bold">
+                            <i class="fas fa-list-ol me-1"></i> Full Vaccine Schedule
+                        </a>
+                        <a href="{{ url_for('parent.growth_tracker', child_id=selected_child.id) }}" class="btn btn-success rounded-pill btn-sm fw-bold">
+                            <i class="fas fa-chart-line me-1"></i> Growth Tracker Charts
+                        </a>
+                        <a href="{{ url_for('parent.qr_card', child_id=selected_child.id) }}" class="btn btn-info text-white rounded-pill btn-sm fw-bold">
+                            <i class="fas fa-qrcode me-1"></i> View Digital QR Card
+                        </a>
+                        <a href="{{ url_for('parent.download_pdf', child_id=selected_child.id) }}" class="btn btn-outline-danger rounded-pill btn-sm fw-bold">
+                            <i class="fas fa-file-pdf me-1"></i> Download PDF Report
+                        </a>
+                        <a href="{{ url_for('parent.recommendations', child_id=selected_child.id) }}" class="btn btn-outline-success rounded-pill btn-sm fw-bold"><i class="fas fa-notes-medical me-1"></i> Doctor Recommendations</a>
+                    </div>
+                </div>
+
+                <!-- Donut Chart Widget -->
+                <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-chart-pie text-primary me-2"></i> Vaccine Completion Status</h5>
+                    <div style="height: 220px;" class="position-relative">
+                        <canvas id="statusDonutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Upcoming & Recent Timeline -->
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="glass-card p-4 rounded-4 border-0 shadow-sm bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-clock text-warning me-2"></i> Upcoming & Pending Vaccines</h5>
+                        <a href="{{ url_for('parent.schedule', child_id=selected_child.id) }}" class="btn btn-link btn-sm text-decoration-none">View All</a>
+                    </div>
+
+                    {% if records %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Age Group</th>
+                                    <th>Vaccine</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in records[:6] %}
+                                <tr>
+                                    <td><span class="badge bg-light text-dark border">{{ r.vaccine.age_group }}</span></td>
+                                    <td>
+                                        <b>{{ r.vaccine.name }}</b>
+                                        <div class="small text-muted">{{ r.vaccine.dose }}</div>
+                                    </td>
+                                    <td class="small fw-bold">{{ r.due_date.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        {% if r.status == 'Completed' %}
+                                            <span class="badge badge-status-completed">Vaccinated</span>
+                                        {% elif r.status == 'Upcoming' %}
+                                            <span class="badge badge-status-upcoming">Upcoming</span>
+                                        {% elif r.status == 'Missed' %}
+                                            <span class="badge badge-status-missed">Missed</span>
+                                        {% else %}
+                                            <span class="badge badge-status-pending">Pending Approval</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if r.status in ['Missed', 'Upcoming'] %}
+                                            <a href="{{ url_for('parent.reschedule', record_id=r.id) }}" class="btn btn-outline-warning btn-sm rounded-pill">
+                                                Reschedule
+                                            </a>
+                                        {% else %}
+                                            <i class="fas fa-check text-success"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No vaccination records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('statusDonutChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Upcoming', 'Missed'],
+                datasets: [{
+                    data: [{{ total_completed }}, {{ total_upcoming }}, {{ total_missed }}],
+                    backgroundColor: ['#C5DCCF', '#3498DB', '#E74C3C'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
